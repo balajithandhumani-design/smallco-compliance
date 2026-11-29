@@ -1,0 +1,15 @@
+# A one-person company in Tamil Nadu on the GST QRMP scheme.
+name = "Example Ventures (OPC) Private Limited"
+entity_type = "opc"
+incorporation_date = 2024-06-15
+paid_up_capital_inr = 100000
+turnover_inr = 4500000
+has_loans_or_deposits = true   # director has lent money to the company -> DPT-3
+has_msme_dues = false
+dir3_kyc_last_fy = "2025-26"
+
+[gst]
+registered = true
+scheme = "qrmp"
+state = "Tamil Nadu"
+registration_date = 2024-07-01

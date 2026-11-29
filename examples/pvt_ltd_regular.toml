@@ -1,0 +1,17 @@
+# A small private limited company filing GST monthly.
+name = "Example Tech Private Limited"
+entity_type = "private_limited"
+incorporation_date = 2023-02-10    # incorporated after 1 Jan -> first FY ran to 31 Mar 2024
+paid_up_capital_inr = 1000000
+turnover_inr = 32000000
+has_loans_or_deposits = true
+has_msme_dues = true
+auditor_appointed_at_next_agm = false
+
+[agm_dates]
+"2025-26" = 2026-09-25
+
+[gst]
+registered = true
+scheme = "regular"
+state = "Karnataka"

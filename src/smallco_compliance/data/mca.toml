@@ -1,0 +1,182 @@
+# MCA / ROC compliance rules (Companies Act 2013, LLP Act 2008).
+#
+# Schema (shared with gst.toml) is documented in docs/rules.md.
+# Dates assume the statutory financial year of 1 April to 31 March.
+# confidence = "high"   -> well-established statutory deadline
+# confidence = "verify" -> we are not fully sure, or the law changed recently; check before relying on it
+#
+# Deadlines are statutory dates. MCA often extends them by circular; extensions are NOT modelled yet.
+
+[[rule]]
+id = "inc-20a"
+form = "INC-20A"
+title = "Declaration for commencement of business"
+authority = "MCA"
+law = "Companies Act 2013, s.10A"
+entity_types = ["opc", "private_limited", "public_unlisted"]
+frequency = "once"
+due = { anchor = "incorporation", offset_days = 180 }
+confidence = "high"
+notes = "One-time. Company must receive subscription money from every subscriber and file within 180 days of incorporation. Section 8 companies and companies without share capital are exempt."
+
+[[rule]]
+id = "adt-1-first-auditor"
+form = "ADT-1"
+title = "Intimation of first auditor appointment"
+authority = "MCA"
+law = "Companies Act 2013, s.139(6); Rule 4(2) Companies (Audit and Auditors) Rules 2014"
+entity_types = ["opc", "private_limited", "public_unlisted", "section8"]
+frequency = "once"
+due = { anchor = "incorporation", offset_days = 45 }
+confidence = "verify"
+notes = "Board appoints the first auditor within 30 days of incorporation; ADT-1 is then commonly filed within 15 days. Whether ADT-1 is mandatory for the FIRST auditor has been debated; most practitioners file it. Date shown = incorporation + 30 + 15 days."
+
+[[rule]]
+id = "agm"
+form = "AGM"
+title = "Hold Annual General Meeting"
+authority = "MCA"
+law = "Companies Act 2013, s.96"
+entity_types = ["private_limited", "public_unlisted", "section8"]
+frequency = "annual"
+due = { anchor = "agm_deadline" }
+confidence = "high"
+notes = "Within 6 months of FY end (30 September); first AGM within 9 months of the end of the first FY. Not a filing, but AOC-4, MGT-7/7A and ADT-1 deadlines run from it. OPCs are exempt (s.96(1))."
+
+[[rule]]
+id = "aoc-4"
+form = "AOC-4"
+title = "Filing of financial statements"
+authority = "MCA"
+law = "Companies Act 2013, s.137(1)"
+entity_types = ["private_limited", "public_unlisted", "section8"]
+frequency = "annual"
+due = { anchor = "agm", offset_days = 30 }
+confidence = "high"
+notes = "Within 30 days of the AGM. If no AGM date is set in the profile, the last permissible AGM date is assumed. Companies meeting the XBRL criteria file AOC-4 XBRL; very small companies may need AOC-4 CFS if they have subsidiaries."
+
+[[rule]]
+id = "aoc-4-opc"
+form = "AOC-4 (OPC)"
+title = "Filing of financial statements (One Person Company)"
+authority = "MCA"
+law = "Companies Act 2013, s.137(1) first proviso"
+entity_types = ["opc"]
+frequency = "annual"
+due = { anchor = "fy_end", offset_days = 180 }
+confidence = "high"
+notes = "OPCs have no AGM, so AOC-4 is due within 180 days from the close of the FY (27 September for a 31 March year end). Must include the adopted financial statements signed by the director."
+
+[[rule]]
+id = "mgt-7"
+form = "MGT-7"
+title = "Annual return"
+authority = "MCA"
+law = "Companies Act 2013, s.92(4)"
+entity_types = ["private_limited", "public_unlisted", "section8"]
+small_company = false
+frequency = "annual"
+due = { anchor = "agm", offset_days = 60 }
+confidence = "high"
+notes = "Within 60 days of the AGM. Small companies and OPCs file MGT-7A instead."
+
+[[rule]]
+id = "mgt-7a"
+form = "MGT-7A"
+title = "Abridged annual return (small company)"
+authority = "MCA"
+law = "Companies Act 2013, s.92(4); Rule 11 Companies (Management and Administration) Rules 2014"
+entity_types = ["private_limited"]
+small_company = true
+frequency = "annual"
+due = { anchor = "agm", offset_days = 60 }
+confidence = "high"
+notes = "Within 60 days of the AGM. Small company = paid-up capital and turnover both within the thresholds in thresholds.toml."
+
+[[rule]]
+id = "mgt-7a-opc"
+form = "MGT-7A (OPC)"
+title = "Abridged annual return (One Person Company)"
+authority = "MCA"
+law = "Companies Act 2013, s.92(4)"
+entity_types = ["opc"]
+frequency = "annual"
+due = { anchor = "agm_deadline", offset_days = 60 }
+confidence = "verify"
+notes = "OPCs hold no AGM. Practice is to file within 60 days from the date by which the AGM would otherwise have been due (30 September), i.e. 29 November. Some sources compute it from the date of adoption of accounts instead."
+
+[[rule]]
+id = "adt-1"
+form = "ADT-1"
+title = "Intimation of auditor appointment at AGM"
+authority = "MCA"
+law = "Companies Act 2013, s.139(1)"
+entity_types = ["opc", "private_limited", "public_unlisted", "section8"]
+requires = ["auditor_appointed_at_next_agm"]
+frequency = "annual"
+due = { anchor = "agm", offset_days = 15 }
+confidence = "high"
+notes = "Within 15 days of the AGM at which an auditor is appointed or re-appointed (normally every 5 years, or on a casual vacancy). Set auditor_appointed_at_next_agm = true in the profile in the relevant year. For OPCs the 'AGM' date is the assumed 30 September deadline; check with the auditor."
+
+[[rule]]
+id = "dpt-3"
+form = "DPT-3"
+title = "Return of deposits / outstanding loans"
+authority = "MCA"
+law = "Companies (Acceptance of Deposits) Rules 2014, Rule 16 and 16A"
+entity_types = ["opc", "private_limited", "public_unlisted", "section8"]
+requires = ["has_loans_or_deposits"]
+frequency = "annual"
+due = { anchor = "fy_end", months = 3, day = 30 }
+confidence = "high"
+notes = "Due 30 June, for money or loans outstanding as on 31 March that are deposits or are excluded from the definition of deposit (e.g. director loans). Needs an auditor's certificate if actual deposits were accepted."
+
+[[rule]]
+id = "msme-1"
+form = "MSME-1"
+title = "Half-yearly return of dues to MSME suppliers"
+authority = "MCA"
+law = "Companies Act 2013, s.405; Specified Companies (Furnishing of information about payment to MSE suppliers) Order"
+entity_types = ["opc", "private_limited", "public_unlisted", "section8"]
+requires = ["has_msme_dues"]
+frequency = "half_yearly"
+due = { anchor = "period_end", months = 1, day = "last" }
+confidence = "high"
+notes = "For companies with payments to micro or small suppliers outstanding beyond 45 days. April-September due 31 October; October-March due 30 April."
+
+[[rule]]
+id = "dir-3-kyc"
+form = "DIR-3 KYC Web"
+title = "Periodic KYC of every director / designated partner (DIN holder)"
+authority = "MCA"
+law = "Rule 12A Companies (Appointment and Qualification of Directors) Rules 2014, as substituted by G.S.R. 943(E) dated 31 Dec 2025"
+entity_types = ["opc", "private_limited", "public_unlisted", "section8", "llp"]
+frequency = "triennial"
+due = { anchor = "kyc_cycle", months = 3, day = 30 }
+confidence = "verify"
+notes = "From 31 March 2026 KYC is once every three financial years, due by 30 June, instead of every year by 30 September. Those who filed in FY 2025-26 are next due 30 June 2028. Set dir3_kyc_last_fy in the profile. A change in mobile, email or address must still be filed within 30 days of the change. How the three-year cycle is counted for new DINs is not yet clear from secondary sources; check the notification."
+source = "https://www.india-briefing.com/news/director-kyc-new-rules-india-companies-act-2013-41680.html/"
+
+[[rule]]
+id = "llp-form-11"
+form = "LLP Form 11"
+title = "LLP annual return"
+authority = "MCA"
+law = "LLP Act 2008, s.35; Rule 25 LLP Rules 2009"
+entity_types = ["llp"]
+frequency = "annual"
+due = { anchor = "fy_end", months = 2, day = 30 }
+confidence = "high"
+notes = "Within 60 days of the end of the FY: 30 May."
+
+[[rule]]
+id = "llp-form-8"
+form = "LLP Form 8"
+title = "LLP statement of account and solvency"
+authority = "MCA"
+law = "LLP Act 2008, s.34; Rule 24 LLP Rules 2009"
+entity_types = ["llp"]
+frequency = "annual"
+due = { anchor = "fy_end", months = 7, day = 30 }
+confidence = "high"
+notes = "Within 30 days from the end of six months of the FY: 30 October."

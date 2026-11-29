@@ -1,0 +1,16 @@
+# Numeric thresholds used to classify a profile. Amounts in rupees.
+
+[small_company]
+# Companies (Specification of Definitions Details) Amendment Rules, 2025 (notified 1 Dec 2025).
+# Earlier limits: Rs 4 crore paid-up / Rs 40 crore turnover.
+max_paid_up_capital = 100000000   # Rs 10 crore
+max_turnover = 1000000000         # Rs 100 crore
+source = "https://www.taxmann.com/post/blog/mca-raises-small-company-thresholds-to-rs-10-cr-capital-and-rs-100-cr-turnover"
+# Public companies, Section 8 companies, holding/subsidiary companies and companies under special acts
+# cannot be small companies.
+
+[gst]
+qrmp_max_turnover = 50000000            # Rs 5 crore aggregate turnover in the preceding FY
+composition_max_turnover = 15000000     # Rs 1.5 crore (goods)
+composition_max_turnover_special = 7500000   # Rs 75 lakh in special category states
+composition_services_max_turnover = 5000000  # Rs 50 lakh (services, Notification 2/2019-CT(R))

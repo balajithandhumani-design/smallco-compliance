@@ -1,0 +1,10 @@
+# An LLP under the GST composition scheme.
+name = "Example Traders LLP"
+entity_type = "llp"
+incorporation_date = 2022-08-01
+turnover_inr = 9000000
+
+[gst]
+registered = true
+scheme = "composition"
+state = "Uttar Pradesh"

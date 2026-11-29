@@ -1,0 +1,21 @@
+# State categories for the QRMP GSTR-3B due date (Notification 76/2020-CT, as amended).
+# Category X -> 22nd of the month after the quarter; Category Y -> 24th.
+
+X = [
+  "Chhattisgarh", "Madhya Pradesh", "Gujarat", "Maharashtra", "Karnataka", "Goa", "Kerala",
+  "Tamil Nadu", "Telangana", "Andhra Pradesh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Puducherry", "Andaman and Nicobar Islands", "Lakshadweep",
+]
+
+Y = [
+  "Himachal Pradesh", "Punjab", "Uttarakhand", "Haryana", "Rajasthan", "Uttar Pradesh", "Bihar",
+  "Sikkim", "Arunachal Pradesh", "Nagaland", "Manipur", "Mizoram", "Tripura", "Meghalaya",
+  "Assam", "West Bengal", "Jharkhand", "Odisha", "Jammu and Kashmir", "Ladakh", "Chandigarh",
+  "Delhi",
+]
+
+# States where the lower composition limit (Rs 75 lakh) applies.
+composition_special = [
+  "Arunachal Pradesh", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Sikkim", "Tripura",
+  "Uttarakhand",
+]
