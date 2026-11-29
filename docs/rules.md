@@ -36,6 +36,7 @@ Optional applicability fields:
 - `turnover_above = 50000000`: only when turnover exceeds this many rupees.
 - `optional = true`, or `optional_at_or_below_turnover = 20000000`: the filing is shown but marked optional.
 - `quarter_months = [1, 2]`: for monthly rules, only these months of each quarter (PMT-06, IFF).
+- `done_when_agm_held = true`: the deadline disappears once `agm_dates` records the AGM for that FY.
 
 ### Due dates
 

@@ -33,6 +33,7 @@ class Rule:
     optional: bool = False
     optional_at_or_below_turnover: int | None = None
     quarter_months: tuple[int, ...] = ()
+    done_when_agm_held: bool = False   # drop the deadline once the profile records an AGM date
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Rule":

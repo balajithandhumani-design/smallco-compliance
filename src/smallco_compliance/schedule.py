@@ -167,6 +167,8 @@ class Calendar:
             for fy in financial_years(p, until):
                 if gst_start and fy.end < gst_start:
                     continue
+                if rule.done_when_agm_held and fy.label in p.agm_dates:
+                    continue
                 base, note = self._annual_anchor(anchor, fy)
                 yield Deadline(
                     rule, _apply_offset(base, rule.due, p), f"FY {fy.label}", optional, note or assumption

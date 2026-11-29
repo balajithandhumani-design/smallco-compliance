@@ -27,6 +27,12 @@ def test_pvt_ltd_uses_agm_date_when_given(profile_factory):
     assert due(p, "mgt-7a") == [date(2026, 11, 9)]
 
 
+def test_agm_deadline_dropped_once_agm_held(profile_factory):
+    p = profile_factory(agm_dates={"2025-26": "2026-09-10"})
+    assert due(p, "agm") == []
+    assert due(profile_factory(), "agm") == [date(2026, 9, 30)]
+
+
 def test_pvt_ltd_assumes_last_agm_date(profile_factory):
     p = profile_factory()
     assert due(p, "agm") == [date(2026, 9, 30)]
