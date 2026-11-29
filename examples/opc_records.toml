@@ -1,0 +1,75 @@
+# Company records for examples/opc_qrmp.toml, used by `smallco-compliance mca ...`.
+# Keep this file private: it holds PANs and DINs. All values below are made up.
+cin = "U62099TN2024OPC170001"
+pan = "AABCE1234F"
+registered_office = "12 Example Street, Chennai 600001, Tamil Nadu"
+email = "director@example.in"
+principal_activity = { nic_code = "62011", description = "Software development", turnover_share_pct = 100 }
+
+[share_capital]
+authorised_inr = 100000
+face_value_inr = 10
+issued_shares = 10000
+
+[[directors]]
+name = "Priya Raman"
+din = "01234567"
+pan = "ABCPR1234K"
+designation = "Director"
+appointed_on = 2024-06-15
+kyc_last_fy = "2025-26"
+dsc_valid_until = 2027-03-31
+
+[[members]]
+name = "Priya Raman"
+pan = "ABCPR1234K"
+shares = 10000
+category = "promoter"
+
+[nominee]   # OPC only (s.3(1)); consent in Form INC-3
+name = "Arun Raman"
+pan = "ABCPR5678L"
+relationship = "spouse"
+
+[auditor]
+name = "S. Iyer & Co"
+firm_registration_no = "012345S"
+membership_no = "234567"
+appointed_on = 2024-07-10
+srn_adt1 = "F12345678"
+
+# Not needed for an OPC with one director, shown for the format.
+[[meetings]]
+type = "board"
+date = 2025-09-10
+
+# Schedule III figures in rupees. Leave out lines that are zero.
+[financials."2025-26"]
+share_capital = 100000
+reserves_and_surplus = 820000
+long_term_borrowings = 300000          # loan from the director (DPT-3 applies)
+trade_payables = 145000
+other_current_liabilities = 90000
+short_term_provisions = 60000
+property_plant_equipment = 210000
+trade_receivables = 640000
+cash_and_cash_equivalents = 590000
+short_term_loans_and_advances = 75000
+revenue_from_operations = 4500000
+other_income = 20000
+employee_benefits_expense = 2400000
+depreciation_and_amortisation = 70000
+other_expenses = 1300000
+current_tax = 190000
+deferred_tax = 0
+
+[financials."2024-25"]
+share_capital = 100000
+reserves_and_surplus = 260000
+trade_payables = 80000
+cash_and_cash_equivalents = 300000
+trade_receivables = 140000
+revenue_from_operations = 1800000
+employee_benefits_expense = 1200000
+other_expenses = 400000
+current_tax = 45000

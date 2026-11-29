@@ -1,0 +1,11 @@
+invoice_no,invoice_date,doc_type,customer_gstin,customer_name,place_of_supply,supply_type,hsn,description,uqc,quantity,taxable_value,gst_rate,igst,cgst,sgst,cess,export_type,shipping_bill_no,shipping_bill_date,port_code,status
+INV-101,2026-11-03,invoice,29AABCK7777L1ZQ,Kaveri Traders Pvt Ltd,Karnataka,taxable,998314,IT consulting,NA,1,150000,18,,13500,13500,,,,,,
+INV-102,2026-11-05,invoice,27AAICS3030S1ZV,Sahyadri Systems Pvt Ltd,Maharashtra,taxable,998314,IT consulting,NA,1,200000,18,36000,,,,,,,,
+INV-102,2026-11-05,invoice,27AAICS3030S1ZV,Sahyadri Systems Pvt Ltd,Maharashtra,taxable,847130,Laptop,NOS,2,90000,18,16200,,,,,,,,
+INV-103,2026-11-09,invoice,,Ravi Kumar,Tamil Nadu,taxable,847130,Laptop,NOS,3,135000,18,,,,,,,,,
+INV-104,2026-11-12,invoice,,Walk-in customer,Karnataka,taxable,998314,Website setup,NA,1,20000,18,,,,,,,,,
+INV-105,2026-11-15,invoice,,Acme Inc (USA),,export,998314,Software export,NA,1,500000,18,,,,,WOPAY,,,,
+INV-106,2026-11-18,invoice,33AACCM2020N1ZS,Marina SEZ Unit,Tamil Nadu,sez,998314,SEZ services,NA,1,80000,18,,,,,WOPAY,,,,
+INV-107,2026-11-20,invoice,,Walk-in customer,Karnataka,exempt,999293,Training (exempt),NA,1,10000,0,,,,,,,,,
+INV-108,2026-11-22,invoice,,Cancelled sale,Karnataka,taxable,998314,IT consulting,NA,1,5000,18,,,,,,,,,cancelled
+CN-01,2026-11-25,credit_note,29AABCK7777L1ZQ,Kaveri Traders Pvt Ltd,Karnataka,taxable,998314,Discount,NA,0,10000,18,,900,900,,,,,,

@@ -3,6 +3,8 @@
     smallco-compliance upcoming PROFILE.toml [--from 2026-12-01] [--days 90] [--json]
     smallco-compliance rules [--authority MCA|GST]
     smallco-compliance check PROFILE.toml
+    smallco-compliance gst prepare|validate ...   (see filing/cli.py)
+    smallco-compliance mca aoc4|mgt7a|dir3kyc ...
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from datetime import date
 from .profile import CompanyProfile
 from .rules import RuleSet
 from .schedule import Calendar
+from .filing import cli as filing_cli
 
 VERIFY_MARK = "(!)"
 
@@ -117,6 +120,8 @@ def build_parser() -> argparse.ArgumentParser:
     ch = sub.add_parser("check", help="show how a profile is classified and which rules apply")
     ch.add_argument("profile")
     ch.set_defaults(func=_cmd_check)
+
+    filing_cli.register(sub)
     return parser
 
 
