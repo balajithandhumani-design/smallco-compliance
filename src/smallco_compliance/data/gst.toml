@@ -1,0 +1,130 @@
+# GST return rules (CGST Act 2017 and Rules).
+# Schema documented in docs/rules.md.
+#
+# gst_schemes: "regular" (monthly filer), "qrmp" (quarterly returns, monthly payment), "composition"
+# Deadlines are statutory dates. CBIC frequently extends them by notification; extensions are NOT modelled yet.
+
+[[rule]]
+id = "gstr-1-monthly"
+form = "GSTR-1"
+title = "Outward supplies (monthly)"
+authority = "GST"
+law = "CGST Act s.37; Rule 59"
+gst_schemes = ["regular"]
+frequency = "monthly"
+due = { anchor = "period_end", months = 1, day = 11 }
+confidence = "high"
+notes = "11th of the following month."
+
+[[rule]]
+id = "gstr-1-qrmp"
+form = "GSTR-1"
+title = "Outward supplies (quarterly, QRMP)"
+authority = "GST"
+law = "CGST Act s.37; Rule 59"
+gst_schemes = ["qrmp"]
+frequency = "quarterly"
+due = { anchor = "period_end", months = 1, day = 13 }
+confidence = "high"
+notes = "13th of the month after the quarter."
+
+[[rule]]
+id = "iff"
+form = "IFF"
+title = "Invoice Furnishing Facility (optional, QRMP)"
+authority = "GST"
+law = "Rule 59(2)"
+gst_schemes = ["qrmp"]
+frequency = "monthly"
+quarter_months = [1, 2]
+optional = true
+due = { anchor = "period_end", months = 1, day = 13 }
+confidence = "high"
+notes = "Optional. Lets B2B customers claim ITC monthly. Covers the first two months of each quarter, up to Rs 50 lakh per month."
+
+[[rule]]
+id = "gstr-3b-monthly"
+form = "GSTR-3B"
+title = "Summary return and tax payment (monthly)"
+authority = "GST"
+law = "CGST Act s.39; Rule 61"
+gst_schemes = ["regular"]
+frequency = "monthly"
+due = { anchor = "period_end", months = 1, day = 20 }
+confidence = "high"
+notes = "20th of the following month."
+
+[[rule]]
+id = "pmt-06"
+form = "PMT-06"
+title = "Monthly tax payment (QRMP)"
+authority = "GST"
+law = "Rule 61A; CBIC Circular 143/13/2020"
+gst_schemes = ["qrmp"]
+frequency = "monthly"
+quarter_months = [1, 2]
+due = { anchor = "period_end", months = 1, day = 25 }
+confidence = "high"
+notes = "Pay tax for the first two months of the quarter by the 25th of the next month, by fixed sum (35% of last quarter's cash liability) or self-assessment."
+
+[[rule]]
+id = "gstr-3b-qrmp"
+form = "GSTR-3B"
+title = "Summary return (quarterly, QRMP)"
+authority = "GST"
+law = "CGST Act s.39; Rule 61; Notification 76/2020-CT"
+gst_schemes = ["qrmp"]
+frequency = "quarterly"
+due = { anchor = "period_end", months = 1, day = 22, day_by_state_category = { X = 22, Y = 24 } }
+confidence = "high"
+notes = "22nd or 24th of the month after the quarter depending on the state of the principal place of business (see gst_states.toml)."
+
+[[rule]]
+id = "cmp-08"
+form = "CMP-08"
+title = "Composition quarterly statement and payment"
+authority = "GST"
+law = "CGST Act s.10; Rule 62"
+gst_schemes = ["composition"]
+frequency = "quarterly"
+due = { anchor = "period_end", months = 1, day = 18 }
+confidence = "high"
+notes = "18th of the month after the quarter."
+
+[[rule]]
+id = "gstr-4"
+form = "GSTR-4"
+title = "Composition annual return"
+authority = "GST"
+law = "Rule 62; Notification 12/2024-CT"
+gst_schemes = ["composition"]
+frequency = "annual"
+due = { anchor = "fy_end", months = 3, day = 30 }
+confidence = "verify"
+notes = "30 June after the FY from FY 2024-25 onwards (earlier 30 April). Confirm against the latest CBIC notification."
+
+[[rule]]
+id = "gstr-9"
+form = "GSTR-9"
+title = "Annual return"
+authority = "GST"
+law = "CGST Act s.44; Rule 80"
+gst_schemes = ["regular", "qrmp"]
+frequency = "annual"
+optional_at_or_below_turnover = 20000000
+due = { anchor = "fy_end", months = 9, day = 31 }
+confidence = "verify"
+notes = "31 December after the FY. Taxpayers with aggregate turnover up to Rs 2 crore have been exempted year by year by notification; check whether the exemption has been notified for the year in question."
+
+[[rule]]
+id = "gstr-9c"
+form = "GSTR-9C"
+title = "Reconciliation statement (self-certified)"
+authority = "GST"
+law = "CGST Act s.44; Rule 80(3)"
+gst_schemes = ["regular", "qrmp"]
+frequency = "annual"
+turnover_above = 50000000
+due = { anchor = "fy_end", months = 9, day = 31 }
+confidence = "high"
+notes = "Required when aggregate turnover exceeds Rs 5 crore. Filed with GSTR-9."
