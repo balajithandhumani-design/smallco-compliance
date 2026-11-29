@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Client data from the onboarding form: never commit it.
+clients/
+*.submission.json

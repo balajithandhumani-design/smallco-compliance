@@ -44,6 +44,14 @@ those are marked `(!)` in the output.
 > **Not legal advice.** Dates are statutory defaults and do not include government extensions or
 > holidays. Check the MCA and GST portals before you rely on a date.
 
+## Client onboarding form
+
+[`web/onboarding/`](web/onboarding/) is a mobile-friendly form you can send to clients as a link.
+It asks only the questions that apply to their entity type, validates CIN/LLPIN/GSTIN/DIN/PAN, shows
+them their next 12 months of filings, and sends the answers to your private Google Sheet. Convert a
+submission with `smallco-compliance intake submission.json`. Setup steps:
+[web/onboarding/README.md](web/onboarding/README.md).
+
 ## Quick start
 
 Requires Python 3.11+.

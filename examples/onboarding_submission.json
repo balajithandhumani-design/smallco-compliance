@@ -1,0 +1,56 @@
+{
+  "schema": "smallco-onboarding/1",
+  "ref": "SC-EXAM-PL",
+  "submitted_at": "2026-11-29T10:15:00.000Z",
+  "profile": {
+    "name": "Example Ventures (OPC) Private Limited",
+    "entity_type": "opc",
+    "incorporation_date": "2024-06-15",
+    "paid_up_capital_inr": 100000,
+    "turnover_inr": 4500000,
+    "has_loans_or_deposits": true,
+    "has_msme_dues": false,
+    "auditor_appointed_at_next_agm": false,
+    "dir3_kyc_last_fy": "2025-26",
+    "gst": {
+      "registered": true,
+      "scheme": "qrmp",
+      "state": "Tamil Nadu",
+      "gstin": "33AABCE1234F1ZC",
+      "registration_date": "2024-07-01"
+    }
+  },
+  "records": {
+    "cin": "U62099TN2024OPC170001",
+    "pan": "AABCE1234F",
+    "state": "Tamil Nadu",
+    "directors": [
+      {
+        "name": "Priya Raman",
+        "din": "01234567",
+        "pan": "ABCPR1234K",
+        "email": "priya@example.in",
+        "mobile": "919876543210"
+      }
+    ],
+    "nominee": {
+      "name": "Arun Raman",
+      "relationship": "spouse"
+    },
+    "auditor": {
+      "name": "S. Iyer & Co",
+      "firm_registration_no": "012345S",
+      "appointed_on": "2024-07-10"
+    },
+    "contacts": {
+      "name": "Priya",
+      "email": "priya@example.in",
+      "whatsapp": "919876543210",
+      "channel": "both",
+      "consent": true,
+      "role": "Director",
+      "notes": "Made-up example data."
+    },
+    "registered_office": "12 Example Street, Chennai 600001"
+  }
+}
