@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Company Compliance Onboarding</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow column of step cards, like filling in an MCA e-form one page at a time. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --muted: #5b6875;
+  --line: #d7dde3;
+  --accent: #0e6b5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f1ee;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --bad: #b3261e;
+  --bad-soft: #fbe9e7;
+  --focus: #2f6fd6;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161b; --surface: #19212a; --ink: #e6ebef; --muted: #9aa7b3; --line: #2e3a46;
+    --accent: #4fc2a9; --accent-ink: #062720; --accent-soft: #173a33; --warn: #e6b45a; --warn-soft: #3a2e14;
+    --bad: #ff8a80; --bad-soft: #3d1d1b; --focus: #7aa8ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161b; --surface: #19212a; --ink: #e6ebef; --muted: #9aa7b3; --line: #2e3a46;
+  --accent: #4fc2a9; --accent-ink: #062720; --accent-soft: #173a33; --warn: #e6b45a; --warn-soft: #3a2e14;
+  --bad: #ff8a80; --bad-soft: #3d1d1b; --focus: #7aa8ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 64px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 20px; }
+#form { display: grid; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.75rem; font-weight: 600; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: .88rem; }
+header.top { display: grid; gap: 8px; }
+.privacy { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; color: var(--muted); }
+.privacy svg { flex: none; margin-top: 3px; }
+
+/* progress */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+ol.steps li { display: grid; gap: 6px; font-size: .76rem; color: var(--muted); min-width: 0; }
+ol.steps li::before { content: ""; height: 4px; border-radius: 2px; background: var(--line); }
+ol.steps li.done::before, ol.steps li.on::before { background: var(--accent); }
+ol.steps li.on { color: var(--ink); font-weight: 600; }
+ol.steps span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; display: grid; gap: 20px; }
+.card > header { display: grid; gap: 6px; }
+
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label, .field > .label { font-weight: 600; font-size: .95rem; }
+.req::after { content: " *"; color: var(--bad); font-weight: 400; }
+.hint { font-size: .86rem; color: var(--muted); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], select, textarea {
+  width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; min-height: 46px;
+}
+textarea { min-height: 84px; resize: vertical; }
+input.id { font-family: var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, .choice input:focus-visible + span {
+  outline: 3px solid var(--focus); outline-offset: 1px;
+}
+.money { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
+
+.choices { display: grid; gap: 8px; }
+.choices.inline { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.choice { position: relative; display: block; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; width: 100%; height: 100%; }
+.choice > span { display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px 11px 40px; position: relative; min-height: 46px; }
+.choice > span::before { content: ""; position: absolute; left: 13px; top: 14px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 50%; }
+.choice input[type=checkbox] + span::before { border-radius: 4px; }
+.choice input:checked + span { border-color: var(--accent); background: var(--accent-soft); }
+.choice input:checked + span::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+.choice input[type=checkbox]:checked + span::before { background: var(--accent); box-shadow: inset 0 0 0 2px var(--surface); }
+.choice b { font-weight: 600; }
+.choice small { color: var(--muted); font-size: .85rem; }
+
+.msg { font-size: .87rem; border-radius: 6px; padding: 7px 10px; }
+.msg.err { color: var(--bad); background: var(--bad-soft); }
+.msg.warn { color: var(--warn); background: var(--warn-soft); }
+.msg.ok { color: var(--accent); background: var(--accent-soft); }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border-color: var(--bad); }
+
+.cin-parts { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--font-mono); font-size: .8rem; }
+.cin-parts span { display: grid; border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+.cin-parts span i { font-style: normal; font-family: var(--font-body); color: var(--muted); font-size: .7rem; }
+
+fieldset.person { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 0; display: grid; gap: 14px; min-width: 0; }
+fieldset.person legend { font-weight: 600; padding: 0 6px; font-family: var(--font-head); }
+.person-head { display: flex; justify-content: flex-end; }
+
+.actions { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 18px; min-height: 46px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.link { border: 0; background: none; color: var(--accent); padding: 6px 0; min-height: 0; text-decoration: underline; font-weight: 500; }
+button:disabled { opacity: .6; cursor: progress; }
+
+.banner { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: .9rem; }
+
+dl.review { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 8px 14px; margin: 0; font-size: .93rem; }
+dl.review dt { color: var(--muted); }
+dl.review dd { margin: 0; overflow-wrap: anywhere; }
+dl.review .mono { font-family: var(--font-mono); }
+
+.timeline { display: grid; gap: 14px; }
+.timeline h4 { margin: 0; font: 600 .8rem var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.timeline ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.timeline li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.timeline .date { font-family: var(--font-mono); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.timeline .what b { font-weight: 600; }
+.tag { display: inline-block; font-size: .72rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.tag.mca { background: var(--accent-soft); color: var(--accent); }
+.tag.gst { background: var(--warn-soft); color: var(--warn); }
+.tag.opt { border: 1px solid var(--line); color: var(--muted); }
+
+.done-ref { font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: .06em; }
+.files { display: grid; gap: 10px; }
+.files textarea { font-family: var(--font-mono); font-size: .8rem; min-height: 160px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+footer.foot { font-size: .82rem; color: var(--muted); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: rise .25s ease-out; } @keyframes rise { from { transform: translateY(6px); opacity: .6; } } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow" id="firm">Compliance onboarding</p>
+    <h1>Tell us about your company</h1>
+    <p class="muted">About 10 minutes. With these details we can track every ROC and GST deadline for you and remind you before each one. Keep your Certificate of Incorporation, GST certificate and directors' DINs nearby.</p>
+    <p class="privacy">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M8 1.5 2.5 3.8v3.6c0 3.3 2.3 6 5.5 7.1 3.2-1.1 5.5-3.8 5.5-7.1V3.8z"/></svg>
+      <span id="privacy-text">Your answers are sent only to your compliance team. They are never published.</span>
+    </p>
+  </header>
+
+  <div class="banner" id="preview-banner" hidden>This form is in preview mode: answers are not sent anywhere. At the end you can save them as files.</div>
+
+  <ol class="steps" id="steps" aria-label="Progress">
+    <li><span>Company</span></li><li><span>Size &amp; GST</span></li><li><span>People</span></li><li><span>Dates &amp; contact</span></li><li><span>Review</span></li>
+  </ol>
+
+  <form id="form" novalidate autocomplete="on">
+    <input class="hp" type="text" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <!-- 1. Company -->
+    <section class="card step" data-step="0" aria-labelledby="h-s1">
+      <header><p class="eyebrow">Step 1 of 5</p><h2 id="h-s1">Your company</h2></header>
+
+      <div class="field" id="f-entity_type">
+        <span class="label req">What kind of entity is it?</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="entity_type" value="opc"><span><b>One Person Company (OPC)</b><small>Name ends in "(OPC) Private Limited"</small></span></label>
+          <label class="choice"><input type="radio" name="entity_type" value="private_limited"><span><b>Private Limited company</b><small>Name ends in "Private Limited"</small></span></label>
+          <label class="choice"><input type="radio" name="entity_type" value="llp"><span><b>Limited Liability Partnership (LLP)</b><small>Name ends in "LLP"</small></span></label>
+          <label class="choice"><input type="radio" name="entity_type" value="section8"><span><b>Section 8 company</b><small>Not-for-profit, e.g. a "Foundation"</small></span></label>
+          <label class="choice"><input type="radio" name="entity_type" value="public_unlisted"><span><b>Public Limited company (unlisted)</b><small>Name ends in "Limited", shares not on a stock exchange</small></span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f-name">
+        <label for="name" class="req">Registered name</label>
+        <input type="text" id="name" name="name" autocomplete="organization" placeholder="As on the Certificate of Incorporation">
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-incorporation_date">
+          <label for="incorporation_date" class="req">Date of incorporation</label>
+          <input type="date" id="incorporation_date" name="incorporation_date">
+        </div>
+        <div class="field" id="f-state">
+          <label for="state" class="req">State of registered office</label>
+          <select id="state" name="state"><option value="">Choose a state</option></select>
+        </div>
+      </div>
+
+      <div class="field" id="f-cin" data-for="company">
+        <label for="cin" class="req">CIN (Corporate Identity Number)</label>
+        <input type="text" class="id" id="cin" name="cin" maxlength="21" placeholder="U62099TN2024PTC170001" autocomplete="off" spellcheck="false">
+        <p class="hint">21 characters, printed on the Certificate of Incorporation.</p>
+        <div class="cin-parts" id="cin-parts" hidden></div>
+      </div>
+
+      <div class="field" id="f-llpin" data-for="llp">
+        <label for="llpin" class="req">LLPIN</label>
+        <input type="text" class="id" id="llpin" name="llpin" maxlength="8" placeholder="AAB-1234" autocomplete="off" spellcheck="false">
+        <p class="hint">Three letters, a hyphen and four digits, from the LLP's incorporation certificate.</p>
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-pan">
+          <label for="pan" id="pan-label">Company PAN</label>
+          <input type="text" class="id" id="pan" name="pan" maxlength="10" placeholder="AABCE1234F" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field" id="f-company_email">
+          <label for="company_email">Company email (as registered with MCA)</label>
+          <input type="email" id="company_email" name="company_email" autocomplete="email" placeholder="accounts@yourcompany.in">
+        </div>
+      </div>
+
+      <div class="field" id="f-registered_office">
+        <label for="registered_office">Registered office address</label>
+        <textarea id="registered_office" name="registered_office" autocomplete="street-address" rows="2"></textarea>
+      </div>
+    </section>
+
+    <!-- 2. Size & GST -->
+    <section class="card step" data-step="1" aria-labelledby="h-s2" hidden>
+      <header><p class="eyebrow">Step 2 of 5</p><h2 id="h-s2">Size and GST</h2><p class="muted small">Some filings depend on how big the business is. Approximate figures are fine.</p></header>
+
+      <div class="field" id="f-paid_up_capital" data-for="company">
+        <label for="paid_up_capital" class="req">Paid-up share capital</label>
+        <div class="money">
+          <input type="number" id="paid_up_capital" name="paid_up_capital" min="0" step="any" inputmode="decimal" placeholder="1">
+          <select id="paid_up_capital_unit" name="paid_up_capital_unit" aria-label="Unit"><option value="1">rupees</option><option value="100000" selected>lakh</option><option value="10000000">crore</option></select>
+        </div>
+        <p class="hint" id="paid_up_capital_words">Shown in the Memorandum and the latest balance sheet.</p>
+      </div>
+
+      <div class="field" id="f-contribution" data-for="llp">
+        <label for="contribution">Total partners' contribution</label>
+        <div class="money">
+          <input type="number" id="contribution" name="contribution" min="0" step="any" inputmode="decimal">
+          <select id="contribution_unit" name="contribution_unit" aria-label="Unit"><option value="1">rupees</option><option value="100000" selected>lakh</option><option value="10000000">crore</option></select>
+        </div>
+        <p class="hint" id="contribution_words">From the LLP agreement.</p>
+      </div>
+
+      <div class="field" id="f-turnover">
+        <label for="turnover" class="req">Turnover last financial year</label>
+        <div class="money">
+          <input type="number" id="turnover" name="turnover" min="0" step="any" inputmode="decimal" placeholder="45">
+          <select id="turnover_unit" name="turnover_unit" aria-label="Unit"><option value="1">rupees</option><option value="100000" selected>lakh</option><option value="10000000">crore</option></select>
+        </div>
+        <p class="hint" id="turnover_words">Total sales for April to March. Enter 0 if the company is new.</p>
+      </div>
+
+      <div class="field" id="f-is_holding_or_subsidiary" data-for="private_limited">
+        <span class="label">Is the company a holding company or a subsidiary of another company?</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="is_holding_or_subsidiary" value="no"><span><b>No</b></span></label>
+          <label class="choice"><input type="radio" name="is_holding_or_subsidiary" value="yes"><span><b>Yes</b></span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f-gst_registered">
+        <span class="label req">Is the business registered under GST?</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="gst_registered" value="yes"><span><b>Yes</b></span></label>
+          <label class="choice"><input type="radio" name="gst_registered" value="no"><span><b>No</b></span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f-gstin" data-if="gst">
+        <label for="gstin" class="req">GSTIN</label>
+        <input type="text" class="id" id="gstin" name="gstin" maxlength="15" placeholder="33AABCE1234F1ZC" autocomplete="off" spellcheck="false">
+        <p class="hint">15 characters, on the GST registration certificate (REG-06). If you have registrations in several states, enter the main one and list the others in the notes at the end.</p>
+      </div>
+
+      <div class="field" id="f-gst_scheme" data-if="gst">
+        <span class="label req">How do you file GST returns?</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="gst_scheme" value="regular"><span><b>Every month</b><small>GSTR-1 and GSTR-3B monthly (regular)</small></span></label>
+          <label class="choice"><input type="radio" name="gst_scheme" value="qrmp"><span><b>Every quarter, tax paid monthly</b><small>QRMP scheme, for turnover up to Rs 5 crore</small></span></label>
+          <label class="choice"><input type="radio" name="gst_scheme" value="composition"><span><b>Composition scheme</b><small>Fixed rate on turnover, CMP-08 every quarter</small></span></label>
+        </div>
+      </div>
+
+      <div class="field" id="f-gst_registration_date" data-if="gst">
+        <label for="gst_registration_date">GST registration date</label>
+        <input type="date" id="gst_registration_date" name="gst_registration_date">
+        <p class="hint">"Date of liability" on the GST certificate.</p>
+      </div>
+    </section>
+
+    <!-- 3. People -->
+    <section class="card step" data-step="2" aria-labelledby="h-s3" hidden>
+      <header><p class="eyebrow">Step 3 of 5</p><h2 id="h-s3"><span class="people-word">Directors</span> and auditor</h2>
+        <p class="muted small" id="people-hint">Every director has an 8-digit DIN. We use it to track their DIR-3 KYC.</p></header>
+
+      <div id="people" class="choices"></div>
+      <div><button type="button" id="add-person">Add another <span class="person-word">director</span></button></div>
+      <div class="msg err" id="people-err" hidden></div>
+
+      <div class="field" id="f-dir3_kyc">
+        <span class="label">When did the <span class="people-word-lc">directors</span> last file DIR-3 KYC?</span>
+        <select id="dir3_kyc" name="dir3_kyc">
+          <option value="">Not sure</option>
+          <option value="2025-26">Between April 2025 and March 2026</option>
+          <option value="2024-25">Between April 2024 and March 2025</option>
+          <option value="2023-24">Between April 2023 and March 2024</option>
+        </select>
+        <p class="hint">KYC is now due once every three years, by 30 June.</p>
+      </div>
+
+      <fieldset class="person" data-for="opc" id="nominee-box">
+        <legend>Nominee</legend>
+        <p class="hint">An OPC names a nominee who takes over if the member dies or cannot act (Form INC-3).</p>
+        <div class="row">
+          <div class="field" id="f-nominee_name"><label for="nominee_name" class="req">Nominee name</label><input type="text" id="nominee_name" name="nominee_name"></div>
+          <div class="field" id="f-nominee_relationship"><label for="nominee_relationship">Relationship to the member</label><input type="text" id="nominee_relationship" name="nominee_relationship" placeholder="e.g. spouse"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="person" id="auditor-box">
+        <legend>Statutory auditor</legend>
+        <p class="hint" id="auditor-hint">The chartered accountant who audits the company's accounts.</p>
+        <div class="field" id="f-auditor_name"><label for="auditor_name" class="aud-req">Auditor or firm name</label><input type="text" id="auditor_name" name="auditor_name" placeholder="S. Iyer &amp; Co"></div>
+        <div class="row">
+          <div class="field" id="f-auditor_frn"><label for="auditor_frn">Firm registration no. (FRN)</label><input type="text" class="id" id="auditor_frn" name="auditor_frn" maxlength="7" placeholder="012345S" spellcheck="false"></div>
+          <div class="field" id="f-auditor_email"><label for="auditor_email">Auditor email</label><input type="email" id="auditor_email" name="auditor_email"></div>
+        </div>
+        <div class="field" id="f-auditor_appointed_on"><label for="auditor_appointed_on">Date of appointment</label><input type="date" id="auditor_appointed_on" name="auditor_appointed_on"></div>
+        <div class="field" id="f-auditor_next_agm" data-for="company">
+          <span class="label">Will an auditor be appointed or re-appointed at the next AGM?</span>
+          <div class="choices inline">
+            <label class="choice"><input type="radio" name="auditor_next_agm" value="no"><span><b>No</b></span></label>
+            <label class="choice"><input type="radio" name="auditor_next_agm" value="yes"><span><b>Yes</b></span></label>
+            <label class="choice"><input type="radio" name="auditor_next_agm" value="unsure"><span><b>Not sure</b></span></label>
+          </div>
+          <p class="hint">Auditors are appointed for five years at a time. A re-appointment needs Form ADT-1.</p>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- 4. Dates & contact -->
+    <section class="card step" data-step="3" aria-labelledby="h-s4" hidden>
+      <header><p class="eyebrow">Step 4 of 5</p><h2 id="h-s4">Key dates and how to reach you</h2></header>
+
+      <div class="field" id="f-agm_date" data-for="not-opc-company">
+        <label for="agm_date">Date of the AGM for FY <span class="last-fy"></span></label>
+        <input type="date" id="agm_date" name="agm_date">
+        <p class="hint">Leave empty if it hasn't been held yet. AOC-4 and MGT-7 are due within 30 and 60 days of the AGM.</p>
+      </div>
+
+      <div class="field" id="f-has_loans" data-for="company">
+        <span class="label req">On 31 March, did the company owe money to anyone other than a bank? For example a loan from a director, a relative or another company.</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="has_loans" value="no"><span><b>No</b></span></label>
+          <label class="choice"><input type="radio" name="has_loans" value="yes"><span><b>Yes</b></span></label>
+        </div>
+        <p class="hint">If yes, the company files Form DPT-3 by 30 June.</p>
+      </div>
+
+      <div class="field" id="f-has_msme" data-for="company">
+        <span class="label req">Does the company owe money to an MSME-registered supplier for more than 45 days?</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="has_msme" value="no"><span><b>No</b></span></label>
+          <label class="choice"><input type="radio" name="has_msme" value="yes"><span><b>Yes</b></span></label>
+          <label class="choice"><input type="radio" name="has_msme" value="unsure"><span><b>Not sure</b></span></label>
+        </div>
+        <p class="hint">If yes, the company files MSME-1 twice a year.</p>
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-contact_name"><label for="contact_name" class="req">Your name</label><input type="text" id="contact_name" name="contact_name" autocomplete="name"></div>
+        <div class="field" id="f-contact_role"><label for="contact_role">Your role</label><input type="text" id="contact_role" name="contact_role" placeholder="Director, accountant…"></div>
+      </div>
+      <div class="row">
+        <div class="field" id="f-contact_email"><label for="contact_email" class="req">Email for reminders</label><input type="email" id="contact_email" name="contact_email" autocomplete="email"></div>
+        <div class="field" id="f-contact_whatsapp"><label for="contact_whatsapp">WhatsApp number</label><input type="tel" id="contact_whatsapp" name="contact_whatsapp" autocomplete="tel" placeholder="98765 43210"></div>
+      </div>
+      <div class="field" id="f-channel">
+        <span class="label">Send reminders by</span>
+        <div class="choices inline">
+          <label class="choice"><input type="radio" name="channel" value="email" checked><span><b>Email</b></span></label>
+          <label class="choice"><input type="radio" name="channel" value="whatsapp"><span><b>WhatsApp</b></span></label>
+          <label class="choice"><input type="radio" name="channel" value="both"><span><b>Both</b></span></label>
+        </div>
+      </div>
+      <div class="field" id="f-notes"><label for="notes">Anything else we should know?</label><textarea id="notes" name="notes" placeholder="Other GST registrations, pending filings, notices received…"></textarea></div>
+      <div class="field" id="f-consent">
+        <label class="choice"><input type="checkbox" id="consent" name="consent"><span><b class="req">I agree that my compliance team may store these details and contact me about filings and deadlines.</b></span></label>
+      </div>
+    </section>
+
+    <!-- 5. Review -->
+    <section class="card step" data-step="4" aria-labelledby="h-s5" hidden>
+      <header><p class="eyebrow">Step 5 of 5</p><h2 id="h-s5">Check and send</h2><p class="muted small">Tap Back to change anything.</p></header>
+      <dl class="review" id="review"></dl>
+      <div class="msg warn" id="review-warn" hidden></div>
+      <div>
+        <h3>What your company files in the next 12 months</h3>
+        <p class="muted small">Statutory due dates. Government extensions and holidays are not included.</p>
+      </div>
+      <div class="timeline" id="timeline-review"></div>
+    </section>
+
+    <!-- Done -->
+    <section class="card" id="done" hidden aria-live="polite">
+      <header><p class="eyebrow" id="done-eyebrow">Sent</p><h2 id="done-title">Thank you. We have your details.</h2></header>
+      <p id="done-text">Your reference number is below. Your compliance team will check the details and set up your reminders.</p>
+      <p class="done-ref" id="done-ref"></p>
+      <div class="files" id="files"></div>
+      <div><h3>Your next 12 months</h3></div>
+      <div class="timeline" id="timeline-done"></div>
+      <div><button type="button" class="link" id="start-over">Fill in another company</button></div>
+    </section>
+
+    <div class="msg err" id="submit-err" hidden></div>
+    <div class="actions" id="nav">
+      <button type="button" id="back" hidden>Back</button>
+      <span></span>
+      <button type="button" class="primary" id="next">Continue</button>
+    </div>
+  </form>
+
+  <footer class="foot">
+    <p id="contact-line"></p>
+    <p>Your progress is saved on this device until you send the form. <button type="button" class="link" id="clear">Clear my answers from this device</button></p>
+  </footer>
+</div>
+
+<template id="person-tpl">
+  <fieldset class="person">
+    <legend></legend>
+    <div class="row">
+      <div class="field" data-k="name"><label class="req">Full name</label><input type="text" data-n="name" autocomplete="off"></div>
+      <div class="field" data-k="din"><label class="req din-label">DIN</label><input type="text" class="id" data-n="din" maxlength="8" inputmode="numeric" placeholder="01234567" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div class="field" data-k="email"><label>Email</label><input type="email" data-n="email" autocomplete="off"></div>
+      <div class="field" data-k="mobile"><label>Mobile</label><input type="tel" data-n="mobile" autocomplete="off"></div>
+    </div>
+    <div class="row">
+      <div class="field" data-k="pan"><label>PAN</label><input type="text" class="id" data-n="pan" maxlength="10" autocomplete="off"></div>
+      <div class="field" data-k="dsc_valid_until"><label>Digital signature (DSC) valid until</label><input type="date" data-n="dsc_valid_until"></div>
+    </div>
+    <div class="person-head"><button type="button" class="link remove">Remove</button></div>
+  </fieldset>
+</template>
+
+<script src="rules-data.js"></script>
+<script src="engine.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const E = window.SmallcoEngine;
+  const CFG = Object.assign({ firmName: "", submitUrl: "", contactEmail: "", contactPhone: "" }, window.ONBOARDING_CONFIG || {});
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const form = $("#form");
+  const DRAFT_KEY = "smallco-onboarding-draft-v1";
+  const STEP_NAMES = ["Company", "Size & GST", "People", "Dates & contact", "Review"];
+  const MIN_PEOPLE = { opc: 1, private_limited: 2, public_unlisted: 3, section8: 2, llp: 2 };
+  const TYPE_NAMES = { opc: "One Person Company", private_limited: "Private Limited", public_unlisted: "Public Limited (unlisted)", section8: "Section 8 company", llp: "LLP" };
+  const SCHEME_NAMES = { regular: "Monthly (regular)", qrmp: "Quarterly (QRMP)", composition: "Composition" };
+  const today = new Date();
+  const todayUTC = E.D(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const lastFy = E.lastClosedFy(todayUTC).label;
+  let step = 0;
+
+  // ---- setup ---------------------------------------------------------
+  if (CFG.firmName) { $("#firm").textContent = CFG.firmName; $("#privacy-text").textContent = `Your answers are sent only to ${CFG.firmName}. They are never published.`; }
+  if (!CFG.submitUrl) $("#preview-banner").hidden = false;
+  const contacts = [CFG.contactEmail, CFG.contactPhone].filter(Boolean);
+  $("#contact-line").textContent = contacts.length ? `Questions? Contact ${CFG.firmName || "us"} at ${contacts.join(" or ")}.` : "";
+  for (const s of E.STATES) { const o = document.createElement("option"); o.value = s; o.textContent = s; $("#state").append(o); }
+  $$(".last-fy").forEach((el) => (el.textContent = lastFy));
+  $("#incorporation_date").max = $("#gst_registration_date").max = $("#agm_date").max = E.iso(todayUTC);
+
+  // ---- reading answers ----------------------------------------------
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+  const radio = (name) => { const el = form.querySelector(`input[name="${name}"]:checked`); return el ? el.value : ""; };
+  const money = (id) => { const n = parseFloat(val(id)); return isFinite(n) && n >= 0 ? Math.round(n * Number(val(id + "_unit") || 1)) : null; };
+  const up = (s) => s.toUpperCase().replace(/\s+/g, "");
+  const type = () => radio("entity_type");
+  const isLLP = () => type() === "llp";
+  const isCompany = () => !!type() && !isLLP();
+
+  function people() {
+    return $$("#people fieldset").map((fs) => {
+      const o = {};
+      $$("[data-n]", fs).forEach((i) => (o[i.dataset.n] = i.value.trim()));
+      return o;
+    });
+  }
+
+  function answers() {
+    const a = {};
+    $$("input[name], select[name], textarea[name]", form).forEach((el) => {
+      if (el.type === "radio") { if (el.checked) a[el.name] = el.value; else if (!(el.name in a)) a[el.name] = ""; }
+      else if (el.type === "checkbox") a[el.name] = el.checked;
+      else a[el.name] = el.value;
+    });
+    a.people = people();
+    return a;
+  }
+
+  // ---- visibility ----------------------------------------------------
+  function refresh() {
+    const t = type();
+    const gst = radio("gst_registered") === "yes";
+    const show = {
+      company: isCompany(), llp: isLLP(), opc: t === "opc", private_limited: t === "private_limited",
+      "not-opc-company": isCompany() && t !== "opc",
+    };
+    $$("[data-for]").forEach((el) => (el.hidden = !show[el.dataset.for]));
+    $$("[data-if=gst]").forEach((el) => (el.hidden = !gst));
+    const llp = isLLP();
+    $$(".people-word").forEach((el) => (el.textContent = llp ? "Designated partners" : "Directors"));
+    $$(".people-word-lc").forEach((el) => (el.textContent = llp ? "designated partners" : "directors"));
+    $$(".person-word").forEach((el) => (el.textContent = llp ? "partner" : "director"));
+    $("#people-hint").textContent = llp
+      ? "Every designated partner has an 8-digit DPIN (same as a DIN). We use it to track their KYC."
+      : "Every director has an 8-digit DIN. We use it to track their DIR-3 KYC.";
+    $("#auditor-hint").textContent = llp
+      ? "Only needed if the LLP's accounts are audited (turnover above Rs 40 lakh or contribution above Rs 25 lakh)."
+      : "The chartered accountant who audits the company's accounts.";
+    $("#pan-label").textContent = llp ? "LLP PAN" : "Company PAN";
+    $("#auditor_name").previousElementSibling.classList.toggle("req", isCompany());
+    $$("#people fieldset").forEach((fs, i) => {
+      $("legend", fs).textContent = `${llp ? "Designated partner" : t === "opc" ? "Director" : "Director"} ${i + 1}`;
+      $(".din-label", fs).textContent = llp ? "DPIN / DIN" : "DIN";
+      $(".remove", fs).hidden = $$("#people fieldset").length <= 1;
+    });
+    const min = MIN_PEOPLE[t] || 1;
+    while ($$("#people fieldset").length < min) addPerson();
+    for (const [id, words] of [["paid_up_capital", "Shown in the Memorandum and the latest balance sheet."], ["turnover", "Total sales for April to March. Enter 0 if the company is new."], ["contribution", "From the LLP agreement."]]) {
+      const n = money(id);
+      $(`#${id}_words`).textContent = n !== null && val(id) !== "" ? `= ${E.inWords(n)}` : words;
+    }
+  }
+
+  function addPerson(data) {
+    const node = $("#person-tpl").content.firstElementChild.cloneNode(true);
+    const idx = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    $$("[data-n]", node).forEach((input) => {
+      input.id = `p-${idx}-${input.dataset.n}`;
+      input.previousElementSibling.htmlFor = input.id;
+      if (data && data[input.dataset.n]) input.value = data[input.dataset.n];
+    });
+    $(".remove", node).addEventListener("click", () => { node.remove(); refresh(); save(); });
+    $("#people").append(node);
+    return node;
+  }
+  $("#add-person").addEventListener("click", () => { const n = addPerson(); refresh(); $("input", n).focus(); });
+
+  // ---- validation ----------------------------------------------------
+  function setMsg(field, kind, text) {
+    if (!field) return;
+    let m = $(":scope > .msg", field);
+    if (!text) { if (m) m.remove(); field.classList.remove("invalid"); return; }
+    if (!m) { m = document.createElement("p"); m.setAttribute("aria-live", "polite"); field.append(m); }
+    m.className = `msg ${kind}`;
+    m.textContent = text;
+    field.classList.toggle("invalid", kind === "err");
+  }
+
+  const visible = (el) => !el.closest("[hidden]");
+
+  /** Validates one step; returns the first invalid field (or null). Shows messages when `show`. */
+  function validate(s, show) {
+    const errs = [];
+    const check = (fieldId, cond, msg, kind) => {
+      const f = document.getElementById(fieldId);
+      if (!f || !visible(f)) return;
+      if (cond) { if (show || f.querySelector(".msg")) setMsg(f, kind || "err", msg); if (!kind || kind === "err") errs.push(f); }
+      else if (show || f.querySelector(".msg")) setMsg(f, null);
+    };
+    const t = type();
+    const incYear = val("incorporation_date").slice(0, 4);
+    if (s === 0) {
+      check("f-entity_type", !t, "Choose the type of entity.");
+      check("f-name", val("name").length < 3, "Enter the registered name.");
+      const inc = E.parseISO(val("incorporation_date"));
+      check("f-incorporation_date", !inc || inc > todayUTC, "Enter the date on the Certificate of Incorporation.");
+      check("f-state", !val("state"), "Choose the state of the registered office.");
+      if (isCompany()) {
+        const r = E.checkCIN(val("cin"), t, incYear);
+        const parts = $("#cin-parts");
+        if (r.parts) {
+          parts.hidden = false;
+          parts.replaceChildren(...[["Listing", r.parts.listing], ["Industry", r.parts.nic], ["State", r.parts.state], ["Year", r.parts.year], ["Type", r.parts.type], ["Number", r.parts.serial]].map(([k, v]) => {
+            const sp = document.createElement("span"); const i = document.createElement("i"); i.textContent = k; sp.append(i, document.createTextNode(v)); return sp;
+          }));
+        } else parts.hidden = true;
+        if (!r.ok) check("f-cin", true, r.error);
+        else check("f-cin", !!r.warning, r.warning, "warn");
+      }
+      if (isLLP()) { const r = E.checkLLPIN(val("llpin")); check("f-llpin", !r.ok, r.error); }
+      if (val("pan")) {
+        const r = E.checkPAN(val("pan"), isLLP() ? "llp" : "company");
+        if (!r.ok) check("f-pan", true, r.error); else check("f-pan", !!r.warning, r.warning, "warn");
+      } else check("f-pan", false);
+      if (val("company_email")) { const r = E.checkEmail(val("company_email")); check("f-company_email", !r.ok, r.error); } else check("f-company_email", false);
+    }
+    if (s === 1) {
+      if (isCompany()) check("f-paid_up_capital", money("paid_up_capital") === null, "Enter the paid-up capital (for example 1 lakh).");
+      check("f-turnover", money("turnover") === null, "Enter last year's turnover, or 0 if the company is new.");
+      check("f-gst_registered", !radio("gst_registered"), "Choose yes or no.");
+      if (radio("gst_registered") === "yes") {
+        const r = E.checkGSTIN(val("gstin"), val("pan"));
+        if (!r.ok) check("f-gstin", true, r.error);
+        else check("f-gstin", true, r.warning || `Registered in ${r.state}.`, r.warning ? "warn" : "ok");
+        check("f-gst_scheme", !radio("gst_scheme"), "Choose how you file GST returns.");
+        const turnover = money("turnover") || 0;
+        if (radio("gst_scheme") === "qrmp" && turnover > 50000000) check("f-gst_scheme", true, "QRMP is only for turnover up to Rs 5 crore. Please check with your accountant.", "warn");
+        const g = E.parseISO(val("gst_registration_date"));
+        const inc = E.parseISO(val("incorporation_date"));
+        check("f-gst_registration_date", g && inc && g < inc, "This is before the incorporation date. Please check it.", "warn");
+      }
+    }
+    if (s === 2) {
+      const ps = people();
+      const min = MIN_PEOPLE[t] || 1;
+      const word = isLLP() ? "designated partners" : "directors";
+      const filled = ps.filter((p) => p.name || p.din);
+      const pe = $("#people-err");
+      if (filled.length < min) { pe.hidden = !show; pe.textContent = `A ${TYPE_NAMES[t] || "company"} needs at least ${min} ${min === 1 ? word.slice(0, -1) : word}.`; errs.push(pe); }
+      else pe.hidden = true;
+      $$("#people fieldset").forEach((fs, i) => {
+        const p = ps[i];
+        const fld = (k) => $(`[data-k=${k}]`, fs);
+        const one = (k, cond, msg, kind) => {
+          const f = fld(k);
+          if (cond) { if (show || f.querySelector(".msg")) setMsg(f, kind || "err", msg); if (kind !== "warn") errs.push(f); }
+          else if (show || f.querySelector(".msg")) setMsg(f, null);
+        };
+        const blank = !p.name && !p.din && !p.email && !p.mobile && !p.pan;
+        if (blank && i >= min) { ["name", "din", "email", "mobile", "pan"].forEach((k) => one(k, false)); return; }
+        one("name", p.name.length < 2, "Enter the full name.");
+        const d = E.checkDIN(p.din); one("din", !d.ok, d.error);
+        one("email", p.email && !E.checkEmail(p.email).ok, "Enter a valid email or leave it empty.");
+        one("mobile", p.mobile && !E.checkMobile(p.mobile).ok, "Enter a 10-digit mobile number or leave it empty.");
+        if (p.pan) { const r = E.checkPAN(p.pan, "person"); if (!r.ok) one("pan", true, r.error); else one("pan", !!r.warning, r.warning, "warn"); }
+        else one("pan", false);
+      });
+      const dins = ps.map((p) => up(p.din || "")).filter(Boolean);
+      if (new Set(dins).size !== dins.length) { pe.hidden = false; pe.textContent = "The same DIN is entered twice."; errs.push(pe); }
+      if (t === "opc") check("f-nominee_name", val("nominee_name").length < 2, "An OPC must have a nominee. Enter their name.");
+      check("f-auditor_name", isCompany() && val("auditor_name").length < 2, "Enter the auditor's name. If no auditor has been appointed yet, write \"not appointed\".");
+      if (val("auditor_frn")) { const r = E.checkFRN(val("auditor_frn")); check("f-auditor_frn", !r.ok, r.error, "warn"); } else check("f-auditor_frn", false);
+      if (val("auditor_email")) { const r = E.checkEmail(val("auditor_email")); check("f-auditor_email", !r.ok, r.error); } else check("f-auditor_email", false);
+    }
+    if (s === 3) {
+      if (isCompany()) {
+        check("f-has_loans", !radio("has_loans"), "Choose yes or no.");
+        check("f-has_msme", !radio("has_msme"), "Choose an answer.");
+      }
+      const agm = E.parseISO(val("agm_date"));
+      const fyEnd = E.D(+lastFy.slice(0, 4) + 1, 3, 31);
+      check("f-agm_date", agm && (agm <= fyEnd || agm > todayUTC), `The AGM for FY ${lastFy} is held after 31 March ${fyEnd.getUTCFullYear()} and before today.`);
+      check("f-contact_name", val("contact_name").length < 2, "Enter your name.");
+      check("f-contact_email", !E.checkEmail(val("contact_email")).ok, "Enter the email where reminders should go.");
+      const ch = radio("channel");
+      if (val("contact_whatsapp") || ch !== "email") {
+        const r = E.checkMobile(val("contact_whatsapp"));
+        check("f-contact_whatsapp", !r.ok, ch === "email" ? r.error : "Enter your WhatsApp number to get reminders there.");
+      } else check("f-contact_whatsapp", false);
+      check("f-consent", !$("#consent").checked, "Tick the box so we can store your details.");
+    }
+    return errs[0] || null;
+  }
+
+  // ---- building the submission --------------------------------------
+  function buildSubmission(ref) {
+    const t = type();
+    const company = t !== "llp";
+    const gstOn = radio("gst_registered") === "yes";
+    const g = gstOn ? E.checkGSTIN(val("gstin")) : null;
+    const profile = {
+      name: val("name"),
+      entity_type: t,
+      incorporation_date: val("incorporation_date"),
+      paid_up_capital_inr: company ? money("paid_up_capital") || 0 : 0,
+      turnover_inr: money("turnover") || 0,
+    };
+    if (company) {
+      profile.has_loans_or_deposits = radio("has_loans") === "yes";
+      profile.has_msme_dues = radio("has_msme") === "yes";
+      profile.auditor_appointed_at_next_agm = radio("auditor_next_agm") === "yes";
+    }
+    if (t === "private_limited") profile.is_holding_or_subsidiary = radio("is_holding_or_subsidiary") === "yes";
+    if (val("dir3_kyc")) profile.dir3_kyc_last_fy = val("dir3_kyc");
+    if (company && t !== "opc" && val("agm_date")) profile.agm_dates = { [lastFy]: val("agm_date") };
+    profile.gst = gstOn
+      ? Object.fromEntries(Object.entries({
+          registered: true, scheme: radio("gst_scheme") || "regular",
+          state: g && g.ok ? g.state : val("state"), gstin: up(val("gstin")),
+          registration_date: val("gst_registration_date") || null,
+        }).filter(([, v]) => v !== null && v !== ""))
+      : { registered: false };
+
+    const ppl = people().filter((p) => p.name || p.din).map((p) => {
+      const o = { name: p.name };
+      o[company ? "din" : "dpin"] = up(p.din);
+      if (p.pan) o.pan = up(p.pan);
+      if (p.email) o.email = p.email;
+      if (p.mobile) { const m = E.checkMobile(p.mobile); o.mobile = m.ok ? m.normalized : p.mobile; }
+      if (p.dsc_valid_until) o.dsc_valid_until = p.dsc_valid_until;
+      return o;
+    });
+    const wa = E.checkMobile(val("contact_whatsapp"));
+    const records = {
+      [company ? "cin" : "llpin"]: up(val(company ? "cin" : "llpin")),
+      pan: up(val("pan")) || null,
+      registered_office: val("registered_office") || null,
+      state: val("state"),
+      email: val("company_email") || null,
+      contribution_inr: !company && money("contribution") !== null && val("contribution") !== "" ? money("contribution") : null,
+      [company ? "directors" : "designated_partners"]: ppl,
+      nominee: t === "opc" ? clean({ name: val("nominee_name"), relationship: val("nominee_relationship") }) : null,
+      auditor: clean({ name: val("auditor_name"), firm_registration_no: up(val("auditor_frn")), email: val("auditor_email"), appointed_on: val("auditor_appointed_on") }),
+      contacts: clean({
+        name: val("contact_name"), role: val("contact_role"), email: val("contact_email"),
+        whatsapp: wa.ok ? wa.normalized : "", channel: radio("channel") || "email",
+        msme_dues_unsure: radio("has_msme") === "unsure" || null,
+        auditor_reappointment_unsure: radio("auditor_next_agm") === "unsure" || null,
+        consent: $("#consent").checked, notes: val("notes"),
+      }),
+    };
+    return { schema: "smallco-onboarding/1", ref, submitted_at: new Date().toISOString(), profile, records: clean(records) };
+  }
+  function clean(o) {
+    const out = {};
+    for (const [k, v] of Object.entries(o)) {
+      if (v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length)) continue;
+      if (v && typeof v === "object" && !Array.isArray(v) && !Object.keys(v).length) continue;
+      out[k] = v;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  function newRef() {
+    const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const r = new Uint32Array(6); crypto.getRandomValues(r);
+    const s = Array.from(r, (x) => chars[x % chars.length]).join("");
+    return `SC-${s.slice(0, 4)}-${s.slice(4)}`;
+  }
+
+  // ---- review + timeline ---------------------------------------------
+  function renderReview() {
+    const sub = buildSubmission("preview");
+    const p = sub.profile, r = sub.records;
+    const rows = [
+      ["Entity", TYPE_NAMES[p.entity_type]], ["Name", p.name],
+      [p.entity_type === "llp" ? "LLPIN" : "CIN", r.cin || r.llpin, true], ["Incorporated", fmtDate(p.incorporation_date)],
+      ["State", r.state], ["PAN", r.pan, true],
+      p.entity_type !== "llp" ? ["Paid-up capital", E.inWords(p.paid_up_capital_inr)] : null,
+      ["Turnover last year", E.inWords(p.turnover_inr)],
+      ["GST", p.gst.registered ? `${p.gst.gstin} · ${SCHEME_NAMES[p.gst.scheme]}` : "Not registered", p.gst.registered],
+      [p.entity_type === "llp" ? "Designated partners" : "Directors", (r.directors || r.designated_partners || []).map((d) => `${d.name} (${d.din || d.dpin})`).join(", ")],
+      r.nominee ? ["Nominee", r.nominee.name] : null,
+      r.auditor ? ["Auditor", r.auditor.name] : null,
+      p.agm_dates ? [`AGM FY ${lastFy}`, fmtDate(p.agm_dates[lastFy])] : null,
+      ["Reminders to", [r.contacts.email, r.contacts.whatsapp && "+" + r.contacts.whatsapp].filter(Boolean).join(", ")],
+    ].filter(Boolean);
+    const dl = $("#review");
+    dl.replaceChildren();
+    for (const [k, v, mono] of rows) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v || "—"; if (mono) dd.className = "mono";
+      dl.append(dt, dd);
+    }
+    const notes = [];
+    if (p.entity_type === "private_limited") notes.push(E.isSmallCompany(p) ? "Counts as a small company, so it files the shorter annual return (MGT-7A)." : "Does not count as a small company, so it files the full annual return (MGT-7).");
+    if (!p.dir3_kyc_last_fy) notes.push("KYC date not known: we assume the next DIR-3 KYC is due 30 June 2028.");
+    const w = $("#review-warn"); w.hidden = !notes.length; w.textContent = notes.join(" ");
+    renderTimeline($("#timeline-review"), p);
+  }
+
+  function fmtDate(s) {
+    const d = E.parseISO(s); if (!d) return s || "";
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  }
+
+  function renderTimeline(el, profile) {
+    const end = E.D(todayUTC.getUTCFullYear() + 1, todayUTC.getUTCMonth() + 1, todayUTC.getUTCDate());
+    let list;
+    try { list = E.deadlines(profile, todayUTC, end); } catch (e) { el.textContent = "Could not work out the deadlines from these answers."; return; }
+    el.replaceChildren();
+    if (!list.length) { el.textContent = "Nothing is due in the next 12 months."; return; }
+    const groups = new Map();
+    for (const d of list) {
+      const k = d.due_date.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(d);
+    }
+    for (const [month, items] of groups) {
+      const box = document.createElement("div");
+      const h = document.createElement("h4"); h.textContent = month;
+      const ul = document.createElement("ul");
+      for (const d of items) {
+        const li = document.createElement("li");
+        const date = document.createElement("span"); date.className = "date";
+        date.textContent = d.due_date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "UTC" });
+        const what = document.createElement("span"); what.className = "what";
+        const b = document.createElement("b"); b.textContent = d.rule.form;
+        const tag = document.createElement("span"); tag.className = `tag ${d.rule.authority.toLowerCase()}`; tag.textContent = d.rule.authority === "MCA" ? "ROC" : "GST";
+        what.append(b, tag);
+        if (d.optional) { const o = document.createElement("span"); o.className = "tag opt"; o.textContent = "optional"; what.append(o); }
+        const sub = document.createElement("span"); sub.className = "muted small";
+        sub.textContent = ` · ${d.rule.title}${d.period !== "one-time" ? ` (${d.period})` : ""}`;
+        what.append(sub);
+        li.append(date, what);
+        ul.append(li);
+      }
+      box.append(h, ul);
+      el.append(box);
+    }
+  }
+
+  // ---- navigation ----------------------------------------------------
+  function go(n) {
+    step = n;
+    $$(".step").forEach((s) => (s.hidden = +s.dataset.step !== n));
+    $$("#steps li").forEach((li, i) => { li.className = i < n ? "done" : i === n ? "on" : ""; if (i === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $("#back").hidden = n === 0;
+    $("#next").textContent = n === 4 ? (CFG.submitUrl ? "Send to my compliance team" : "Finish and save my answers") : "Continue";
+    if (n === 4) renderReview();
+    $("#submit-err").hidden = true;
+    const top = $(".step:not([hidden]) h2"); if (top) top.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  $("#back").addEventListener("click", () => go(Math.max(0, step - 1)));
+  $("#next").addEventListener("click", async () => {
+    if (step < 4) {
+      const bad = validate(step, true);
+      if (bad) { bad.scrollIntoView({ block: "center", behavior: "smooth" }); const i = $("input, select, textarea", bad); if (i) i.focus({ preventScroll: true }); return; }
+      go(step + 1); save(); return;
+    }
+    for (let s = 0; s < 4; s++) if (validate(s, true)) { go(s); validate(s, true); return; }
+    await submit();
+  });
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); $("#next").click(); } });
+
+  // ---- submit --------------------------------------------------------
+  async function submit() {
+    const btn = $("#next");
+    const sub = buildSubmission(newRef());
+    const err = $("#submit-err");
+    err.hidden = true;
+    if ($("#website").value) { finish(sub, true); return; } // honeypot: bots get a fake success
+    if (!CFG.submitUrl) { finish(sub, false); return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const body = JSON.stringify({ submission: sub, profile_toml: tomlProfile(sub), records_toml: tomlRecords(sub) });
+      const res = await fetch(CFG.submitUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, redirect: "follow" });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || `The server answered ${res.status}.`);
+      finish(sub, true);
+    } catch (e) {
+      err.hidden = false;
+      err.textContent = `Your answers could not be sent (${e.message || "network error"}). Check your internet connection and try again. Your answers are still here.`;
+      btn.disabled = false; btn.textContent = "Try sending again";
+    }
+  }
+
+  const tomlProfile = (sub) => E.toToml(sub.profile, `Company profile from onboarding form submission ${sub.ref}.\nCheck it, then run: smallco-compliance upcoming profile.toml`);
+  const tomlRecords = (sub) => E.toToml(sub.records, `Company records from onboarding form submission ${sub.ref}.\nKeep this file private: it holds PANs, DINs and contact details.`);
+
+  async function finish(sub, sent) {
+    $$(".step").forEach((s) => (s.hidden = true));
+    $("#nav").hidden = true; $("#steps").hidden = true;
+    const done = $("#done"); done.hidden = false;
+    $("#done-ref").textContent = sub.ref;
+    if (!sent) {
+      $("#done-eyebrow").textContent = "Saved on this screen";
+      $("#done-title").textContent = "Your answers are ready";
+      $("#done-text").textContent = "This form isn't connected to a mailbox yet, so nothing was sent. Save the files below and share them with your compliance team.";
+    }
+    renderFiles(sub, sent);
+    renderTimeline($("#timeline-done"), sub.profile);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* storage unavailable */ }
+    done.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  async function renderFiles(sub, sent) {
+    const box = $("#files"); box.replaceChildren();
+    const files = [
+      ["submission.json", JSON.stringify(sub, null, 2), "application/json", "Everything you entered, for your compliance team's software"],
+      ["profile.toml", tomlProfile(sub), "text/plain", "Company profile for the smallco-compliance calendar"],
+      ["records.toml", tomlRecords(sub), "text/plain", "Directors, auditor and contacts (private)"],
+    ];
+    const h = document.createElement("p"); h.className = "small muted";
+    h.textContent = sent ? "Want a copy for your records?" : "Save these files:";
+    box.append(h);
+    let dl = null;
+    try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) { dl = null; }
+    for (const [name, text, mime, desc] of files) {
+      const row = document.createElement("div"); row.className = "field";
+      const lab = document.createElement("span"); lab.className = "label"; lab.textContent = `${name}`;
+      const hint = document.createElement("span"); hint.className = "hint"; hint.textContent = desc;
+      const btn = document.createElement("button"); btn.type = "button";
+      const inArtifact = !!(window.claude && window.claude.use);
+      if (!inArtifact) {
+        btn.textContent = `Download ${name}`;
+        btn.addEventListener("click", () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+          a.download = `${slug(sub.profile.name)}-${name}`;
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        });
+        row.append(lab, hint, btn);
+      } else {
+        // Inside a Claude artifact: .toml can't be downloaded there, so show it with a copy button.
+        const ta = document.createElement("textarea"); ta.readOnly = true; ta.value = text; ta.id = `file-${name}`;
+        btn.textContent = "Copy";
+        btn.addEventListener("click", () => {
+          navigator.clipboard.writeText(text).then(() => (btn.textContent = "Copied"), () => { ta.select(); btn.textContent = "Press Ctrl+C to copy"; });
+        });
+        const btns = document.createElement("div"); btns.className = "actions"; btns.append(btn);
+        if (dl && name.endsWith(".json")) {
+          const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = `Save ${name}`;
+          b2.addEventListener("click", () => {
+            dl.save({ filename: `${slug(sub.profile.name)}-${name}`, data: new Blob([text], { type: mime }) })
+              .then(() => (b2.textContent = "Saved"), (e) => (b2.textContent = e && e.code === "declined" ? `Save ${name}` : "Saving isn't available here"));
+          });
+          btns.append(b2);
+        }
+        row.append(lab, hint, ta, btns);
+      }
+      box.append(row);
+    }
+  }
+  const slug = (s) => (s || "company").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "company";
+
+  $("#start-over").addEventListener("click", () => { clearDraft(); location.reload(); });
+
+  // ---- draft on this device -------------------------------------------
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ a: answers(), step })); } catch (e) { /* storage unavailable */ }
+    }, 300);
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* storage unavailable */ } }
+  $("#clear").addEventListener("click", () => { clearDraft(); form.reset(); $("#people").replaceChildren(); go(0); refresh(); $("#clear").textContent = "Cleared"; });
+  function restore() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { d = null; }
+    if (!d || !d.a) return 0;
+    for (const [k, v] of Object.entries(d.a)) {
+      if (k === "people" || k === "website") continue;
+      $$(`[name="${CSS.escape(k)}"]`, form).forEach((el) => {
+        if (el.type === "radio") el.checked = el.value === v;
+        else if (el.type === "checkbox") el.checked = !!v;
+        else el.value = v;
+      });
+    }
+    (d.a.people || []).forEach((p) => addPerson(p));
+    return Math.min(+d.step || 0, 3);
+  }
+
+  form.addEventListener("input", () => { refresh(); validate(step, false); save(); });
+  form.addEventListener("change", () => { refresh(); validate(step, false); save(); });
+  form.addEventListener("focusout", (e) => {
+    const f = e.target.closest(".field, fieldset"); if (!f || !e.target.value) return;
+    validate(step, true);
+    // Only keep messages for fields the person has already touched.
+    $$(".step:not([hidden]) .field").forEach((fld) => { if (!fld.dataset.touched && fld !== e.target.closest(".field")) { const m = $(":scope > .msg", fld); if (m && m.classList.contains("err")) setMsg(fld, null); } });
+    const own = e.target.closest(".field"); if (own) own.dataset.touched = "1";
+  });
+
+  const start = restore();
+  refresh();
+  go(start);
+})();
+</script>
+</body>
+</html>

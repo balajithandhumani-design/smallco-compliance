@@ -3,6 +3,7 @@
     smallco-compliance upcoming PROFILE.toml [--from 2026-12-01] [--days 90] [--json]
     smallco-compliance rules [--authority MCA|GST]
     smallco-compliance check PROFILE.toml
+    smallco-compliance intake SUBMISSION.json [--out clients/acme] [--force]
 """
 
 from __future__ import annotations
@@ -99,6 +100,43 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_intake(args: argparse.Namespace) -> int:
+    from pathlib import Path
+
+    from .intake import IntakeError, load_submission
+
+    try:
+        sub = load_submission(Path(args.submission))
+    except (IntakeError, OSError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    out = Path(args.out) if args.out else Path("clients") / sub.slug()
+    targets = [out / "profile.toml", out / "records.toml"]
+    existing = [t for t in targets if t.exists()]
+    if existing and not args.force:
+        print(f"error: {existing[0]} already exists (use --force to overwrite)", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    targets[0].write_text(sub.profile_toml(), encoding="utf-8")
+    targets[1].write_text(sub.records_toml(), encoding="utf-8")
+    company = sub.company
+    print(f"{company.name} ({company.entity_type.value}), submission {sub.ref or '-'}")
+    print(f"  wrote {targets[0]}")
+    print(f"  wrote {targets[1]}  (private: PANs, DINs, contacts)")
+    for p in sub.problems:
+        print(f"  check: {p}")
+    for w in company.warnings():
+        print(f"  note: {w}")
+    today = date.today()
+    upcoming = Calendar(company).upcoming(today, args.days)
+    print(f"\nNext {args.days} days:")
+    for d in upcoming:
+        print(f"  {d.due_date}  {d.rule.authority:<4} {d.rule.form}{' [optional]' if d.optional else ''}  ({d.period})")
+    if not upcoming:
+        print("  nothing due")
+    return 1 if sub.problems else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="smallco-compliance", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -117,6 +155,13 @@ def build_parser() -> argparse.ArgumentParser:
     ch = sub.add_parser("check", help="show how a profile is classified and which rules apply")
     ch.add_argument("profile")
     ch.set_defaults(func=_cmd_check)
+
+    it = sub.add_parser("intake", help="turn an onboarding form submission (JSON) into profile.toml + records.toml")
+    it.add_argument("submission", help="submission JSON from the onboarding form")
+    it.add_argument("--out", help="output folder (default clients/<company-name>)")
+    it.add_argument("--force", action="store_true", help="overwrite existing files")
+    it.add_argument("--days", type=int, default=90, help="deadline preview window (default 90)")
+    it.set_defaults(func=_cmd_intake)
     return parser
 
 
