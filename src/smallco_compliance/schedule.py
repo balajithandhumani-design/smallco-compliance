@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import Iterator
 
 from .fy import FinancialYear, add_months, month_end
-from .profile import CompanyProfile
+from .profile import CompanyProfile, EntityType
 from .rules import Rule, RuleSet
 
 # Directors who filed under the old annual regime in FY 2025-26 are next due in 2028.
@@ -184,7 +184,8 @@ class Calendar:
     def _annual_anchor(self, anchor: str, fy: FinancialYear) -> tuple[date, str]:
         if anchor in ("fy_end", "period_end"):
             return fy.end, ""
-        first = fy == self.profile.first_fy()
+        # The 9-month first-AGM allowance does not help an OPC, which holds no AGM at all.
+        first = fy == self.profile.first_fy() and self.profile.entity_type is not EntityType.OPC
         if anchor == "agm_deadline":
             return agm_deadline(fy, first), ""
         if anchor == "agm":

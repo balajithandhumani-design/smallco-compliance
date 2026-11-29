@@ -1,0 +1,53 @@
+# Daily compliance reminders from GitHub Actions.
+#
+# 1. Create a PRIVATE repository for your company (profiles and filing status are business data).
+# 2. Add your profile as company.toml (see examples/ in smallco-compliance) and copy this file to
+#    .github/workflows/reminders.yml.
+# 3. Add the secrets for the channels you use under Settings > Secrets and variables > Actions:
+#      email:    SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, REMINDER_EMAIL_TO
+#      webhook:  WEBHOOK_URL
+#      whatsapp: WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TO, WHATSAPP_TEMPLATE
+# 4. Edit CHANNELS below.
+#
+# After filing something, run locally and commit company.status.json:
+#      smallco-compliance mark-filed company.toml gstr-3b-qrmp "Q3 FY 2026-27" --ref ARN123
+name: compliance reminders
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 03:30 UTC = 09:00 IST, every day
+  workflow_dispatch:
+
+env:
+  CHANNELS: "--channel email"   # e.g. "--channel email --channel whatsapp"
+  PROFILE: company.toml
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/balajithandhumani-design/smallco-compliance@main"
+      - name: Send today's reminders
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          REMINDER_EMAIL_TO: ${{ secrets.REMINDER_EMAIL_TO }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ secrets.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_TO: ${{ secrets.WHATSAPP_TO }}
+          WHATSAPP_TEMPLATE: ${{ secrets.WHATSAPP_TEMPLATE }}
+        run: smallco-compliance remind "$PROFILE" $CHANNELS
+      - name: Build calendar file
+        run: smallco-compliance ics "$PROFILE" --days 400 -o compliance.ics
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compliance-calendar
+          path: compliance.ics

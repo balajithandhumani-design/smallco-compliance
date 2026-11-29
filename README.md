@@ -25,7 +25,7 @@ smallco-compliance aims to:
 A CA stays valuable for audits, certifications and judgment calls. This project takes away the
 routine.
 
-## What works today (v0.1)
+## What works today (v0.2)
 
 - A **company profile** model: OPC, private limited, unlisted public, Section 8, LLP; incorporation
   date (including the 15-month first FY); turnover and paid-up capital (small company test);
@@ -36,6 +36,14 @@ routine.
   - GST: GSTR-1 (monthly and QRMP), IFF, GSTR-3B (monthly and QRMP with the state-wise 22nd/24th
     date), PMT-06, CMP-08, GSTR-4, GSTR-9, GSTR-9C.
 - A **CLI** that prints upcoming deadlines.
+- **Filing status**: `mark-filed` records what has been filed, and `overdue` lists what was missed
+  with a late fee estimate.
+- **Reminders**: `remind` sends a daily digest by email, webhook (Slack, Discord, Zapier and similar)
+  or WhatsApp. Ready-made GitHub Actions and cron templates run it every morning.
+- **Calendar export**: `ics` writes an .ics file with alarms for Google Calendar, Outlook or Apple
+  Calendar.
+
+See [docs/reminders.md](docs/reminders.md) for setup.
 
 Rules live in TOML files in [`src/smallco_compliance/data/`](src/smallco_compliance/data/). See
 [docs/rules.md](docs/rules.md) for the format, and for **the deadlines we are not fully sure of**:
@@ -71,6 +79,10 @@ Other commands:
 
 ```bash
 smallco-compliance upcoming PROFILE.toml --from 2027-04-01 --days 365 --json
+smallco-compliance overdue PROFILE.toml                      # missed filings + late fee estimates
+smallco-compliance mark-filed PROFILE.toml gstr-3b-qrmp "Q3 FY 2026-27" --ref ARN123
+smallco-compliance ics PROFILE.toml -o compliance.ics        # import into your calendar
+smallco-compliance remind PROFILE.toml --channel email       # run daily
 smallco-compliance check PROFILE.toml     # how the profile is classified, which rules apply
 smallco-compliance rules --authority MCA  # every bundled rule
 ```
@@ -87,6 +99,7 @@ has_loans_or_deposits = true      # turns on DPT-3
 has_msme_dues = true              # turns on MSME-1
 auditor_appointed_at_next_agm = false  # turns on ADT-1
 dir3_kyc_last_fy = "2025-26"
+tracking_since = 2026-11-01       # optional; ignore older deadlines in `overdue`
 
 [agm_dates]                        # optional; otherwise the last permissible date is assumed
 "2025-26" = 2026-09-25
@@ -96,6 +109,9 @@ registered = true
 scheme = "regular"                 # regular | qrmp | composition
 state = "Karnataka"
 registration_date = 2023-03-01
+
+[reminders]                        # optional; see docs/reminders.md
+email_to = ["founder@example.com"]
 ```
 
 More in [`examples/`](examples/).
@@ -103,8 +119,8 @@ More in [`examples/`](examples/).
 ## Roadmap
 
 - [x] **v0.1 Calendar.** Profile model, MCA and GST rules as data, CLI, tests.
-- [ ] **v0.2 Reminders.** Scheduled runs (GitHub Actions cron or a local cron), email / calendar
-      (.ics) / WhatsApp reminders, a "what's overdue" view, late fee and interest estimates.
+- [x] **v0.2 Reminders.** Filing status, overdue view with late fee estimates, .ics export,
+      email / webhook / WhatsApp reminders, GitHub Actions and cron templates.
 - [ ] **v0.3 More obligations.** TDS/TCS returns and payments, advance tax and ITR, PF/ESI,
       professional tax, event-based MCA forms (DIR-12, INC-22, SH-7, PAS-3, MGT-14), board
       meeting cadence, government due-date extensions as data.

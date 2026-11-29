@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# smallco-compliance: local filing status and calendar exports
+*.status.json
+*.ics

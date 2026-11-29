@@ -9,6 +9,7 @@ deadline is a data change, not a code change.
 | `gst.toml` | GST returns and payments |
 | `thresholds.toml` | Small company limits, QRMP and composition turnover limits |
 | `gst_states.toml` | State categories for the QRMP GSTR-3B date, composition special states |
+| `penalties.toml` | Late fee rules used by `overdue` and reminders (format in the file header) |
 
 ## Rule fields
 
