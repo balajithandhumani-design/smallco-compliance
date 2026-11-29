@@ -12,4 +12,5 @@ dir3_kyc_last_fy = "2025-26"
 registered = true
 scheme = "qrmp"
 state = "Tamil Nadu"
+gstin = "33AABCE1234F1ZC"
 registration_date = 2024-07-01

@@ -37,6 +37,25 @@ routine.
     date), PMT-06, CMP-08, GSTR-4, GSTR-9, GSTR-9C.
 - A **CLI** that prints upcoming deadlines.
 
+## Filing preparation (v0.4, early)
+
+- **GST**: `smallco-compliance gst prepare` turns a sales and a purchase register (CSV) into
+  GSTR-1 JSON for the portal's offline upload, GSTR-3B figures box by box, the cash to pay after
+  ITC set-off, and a step-by-step filing guide. Rows are checked first: GSTIN check digit, place of
+  supply, IGST vs CGST/SGST split, rates, HSN digits. See [docs/filing-gst.md](docs/filing-gst.md).
+- **MCA**: `smallco-compliance mca aoc4|mgt7a|dir3kyc` builds checked data packs for AOC-4, MGT-7A
+  (OPC and small companies) and DIR-3 KYC from a company records file. See
+  [docs/filing-mca.md](docs/filing-mca.md).
+- **Submitting** returns directly is not possible yet: GST needs a licensed GSP connection and MCA
+  V3 has no public API. [docs/direct-filing.md](docs/direct-filing.md) explains what it would take.
+
+```bash
+smallco-compliance gst prepare examples/pvt_ltd_regular.toml \
+    --sales examples/books/sales_2026-11.csv --purchases examples/books/purchases_2026-11.csv \
+    --period 2026-11
+smallco-compliance mca aoc4 examples/opc_qrmp.toml --records examples/opc_records.toml --fy 2025-26
+```
+
 Rules live in TOML files in [`src/smallco_compliance/data/`](src/smallco_compliance/data/). See
 [docs/rules.md](docs/rules.md) for the format, and for **the deadlines we are not fully sure of**:
 those are marked `(!)` in the output.
@@ -108,9 +127,11 @@ More in [`examples/`](examples/).
 - [ ] **v0.3 More obligations.** TDS/TCS returns and payments, advance tax and ITR, PF/ESI,
       professional tax, event-based MCA forms (DIR-12, INC-22, SH-7, PAS-3, MGT-14), board
       meeting cadence, government due-date extensions as data.
-- [ ] **v0.4 Filing prep.** Import books (Tally, Zoho Books, CSV) and generate GSTR-1 / 3B JSON,
-      AOC-4 and MGT-7A data, board resolutions and AGM notices.
-- [ ] **v0.5 Filing.** GST filing through a GSP API, MCA V3 form generation, filing status tracking.
+- [~] **v0.4 Filing prep.** Done: GSTR-1 / 3B from CSV, AOC-4, MGT-7A, DIR-3 KYC packs. Next:
+      Tally / Zoho Books import, GSTR-2B reconciliation, CDNUR and amendments, board resolutions
+      and AGM notices.
+- [ ] **v0.5 Filing.** GST filing through a GSP API (filing adapter, bring-your-own GSP
+      credentials), filing status tracking. See docs/direct-filing.md.
 - [ ] A simple web UI for non-technical founders.
 
 ## Contributing

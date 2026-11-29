@@ -1,0 +1,6 @@
+invoice_no,invoice_date,supplier_gstin,supplier_name,place_of_supply,supply_type,inward_type,itc,reverse_charge,taxable_value,gst_rate,igst,cgst,sgst,cess
+P-5501,2026-11-02,29AABCK7777L1ZQ,Kaveri Traders Pvt Ltd,Karnataka,taxable,domestic,eligible,N,60000,18,,5400,5400,
+MH/889,2026-11-06,27AAICS3030S1ZV,Sahyadri Systems Pvt Ltd,Karnataka,taxable,domestic,eligible,N,75000,18,13500,,,
+F-12,2026-11-10,29AABCK7777L1ZQ,Kaveri Traders Pvt Ltd,Karnataka,taxable,domestic,blocked,N,8000,5,,200,200,
+AWS-NOV,2026-11-30,,Amazon Web Services (foreign),,taxable,import_services,eligible,Y,40000,18,,,,
+LEGAL-7,2026-11-14,,Advocate R. Iyer,Karnataka,taxable,domestic,eligible,Y,25000,18,,,,

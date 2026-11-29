@@ -15,3 +15,4 @@ auditor_appointed_at_next_agm = false
 registered = true
 scheme = "regular"
 state = "Karnataka"
+gstin = "29AAFCE4242B1ZZ"   # needed for `gst prepare`
