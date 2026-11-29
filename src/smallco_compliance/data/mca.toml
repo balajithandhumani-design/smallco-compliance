@@ -39,6 +39,7 @@ authority = "MCA"
 law = "Companies Act 2013, s.96"
 entity_types = ["private_limited", "public_unlisted", "section8"]
 frequency = "annual"
+done_when_agm_held = true
 due = { anchor = "agm_deadline" }
 confidence = "high"
 notes = "Within 6 months of FY end (30 September); first AGM within 9 months of the end of the first FY. Not a filing, but AOC-4, MGT-7/7A and ADT-1 deadlines run from it. OPCs are exempt (s.96(1))."

@@ -1,0 +1,116 @@
+# Late fee / additional fee rules, used to estimate what a missed deadline costs.
+#
+# Estimates only: they ignore waivers and amnesty schemes, and GST interest needs the tax amount.
+# Amounts in rupees. GST late fees are the CGST + SGST total.
+#
+# type = "per_day"   amount = per_day x days late, capped. Optional `tiers` (by aggregate turnover,
+#                    first tier whose `upto` >= turnover wins; a tier without `upto` catches the rest)
+#                    override per_day / cap / cap_pct_turnover.
+# type = "mca_slab"  amount = normal filing fee (by authorised/nominal capital) x a multiple that
+#                    grows with the delay.
+# type = "flat"      fixed amount once late.
+# type = "none"      no late fee (interest or prosecution may still apply; see notes).
+
+[[penalty]]
+rules = ["gstr-3b-monthly", "gstr-3b-qrmp"]
+type = "per_day"
+per_day = 50
+tiers = [
+  { upto = 15000000, per_day = 50, cap = 2000 },
+  { upto = 50000000, per_day = 50, cap = 5000 },
+  { per_day = 50, cap = 10000 },
+]
+interest = "Interest at 18% a year on tax paid late (CGST s.50)."
+confidence = "high"
+notes = "Notification 19/2021-CT. Nil returns: Rs 20/day, capped at Rs 500."
+
+[[penalty]]
+rules = ["gstr-1-monthly", "gstr-1-qrmp"]
+type = "per_day"
+per_day = 50
+tiers = [
+  { upto = 15000000, per_day = 50, cap = 2000 },
+  { upto = 50000000, per_day = 50, cap = 5000 },
+  { per_day = 50, cap = 10000 },
+]
+confidence = "high"
+notes = "Notification 20/2021-CT. Nil returns: Rs 20/day, capped at Rs 500."
+
+[[penalty]]
+rules = ["gstr-4"]
+type = "per_day"
+per_day = 50
+cap = 2000
+confidence = "high"
+notes = "Notification 21/2021-CT. Nil return: capped at Rs 500."
+
+[[penalty]]
+rules = ["gstr-9"]
+type = "per_day"
+tiers = [
+  { upto = 50000000, per_day = 100, cap_pct_turnover = 0.04 },
+  { upto = 200000000, per_day = 200, cap_pct_turnover = 0.04 },
+  { per_day = 200, cap_pct_turnover = 0.5 },
+]
+confidence = "verify"
+notes = "Notification 07/2023-CT, from FY 2022-23. Cap is a percentage of turnover in the state."
+
+[[penalty]]
+rules = ["pmt-06", "cmp-08"]
+type = "none"
+interest = "Interest at 18% a year on tax paid late (CGST s.50)."
+confidence = "verify"
+notes = "No late fee is charged on these; only interest on the delayed tax."
+
+[[penalty]]
+rules = ["iff", "gstr-9c"]
+type = "none"
+confidence = "high"
+notes = "IFF is optional. GSTR-9C is filed with GSTR-9 and has no separate late fee."
+
+[[penalty]]
+rules = ["aoc-4", "aoc-4-opc", "mgt-7", "mgt-7a", "mgt-7a-opc", "llp-form-8", "llp-form-11"]
+type = "per_day"
+per_day = 100
+confidence = "high"
+notes = "Additional fee of Rs 100 per day with no upper limit (companies from 1 July 2018, LLPs from 1 April 2022). Penalties under s.92 / s.137 can apply on top."
+
+[[penalty]]
+rules = ["dpt-3", "adt-1", "adt-1-first-auditor", "msme-1"]
+type = "mca_slab"
+normal_fee_by_capital = [
+  { upto = 100000, fee = 200 },
+  { upto = 500000, fee = 300 },
+  { upto = 2500000, fee = 400 },
+  { upto = 10000000, fee = 500 },
+  { fee = 600 },
+]
+multiples = [
+  { upto_days = 30, multiple = 2 },
+  { upto_days = 60, multiple = 4 },
+  { upto_days = 90, multiple = 6 },
+  { upto_days = 180, multiple = 10 },
+  { multiple = 12 },
+]
+confidence = "verify"
+notes = "Companies (Registration Offices and Fees) Rules 2014, as amended in 2022. Normal fee is based on nominal share capital; paid-up capital is used here as a stand-in."
+
+[[penalty]]
+rules = ["dir-3-kyc"]
+type = "flat"
+amount = 5000
+confidence = "high"
+notes = "The DIN is deactivated until KYC is filed with the Rs 5,000 fee."
+
+[[penalty]]
+rules = ["inc-20a"]
+type = "flat"
+amount = 50000
+confidence = "verify"
+notes = "s.10A: penalty of Rs 50,000 on the company, plus Rs 1,000 a day (up to Rs 1 lakh) on each officer in default. The ROC may also start strike-off."
+
+[[penalty]]
+rules = ["agm"]
+type = "none"
+confidence = "high"
+notes = "Not a filing. Failing to hold the AGM attracts a penalty under s.99 of up to Rs 1 lakh, plus Rs 5,000 a day while it continues."

@@ -52,6 +52,24 @@ class GSTRegistration:
 
 
 @dataclass
+class ReminderSettings:
+    days_before: tuple[int, ...] = (7, 3, 1, 0)   # remind when a deadline is this many days away
+    overdue_every_days: int = 7                  # repeat overdue reminders this often (0 = every run)
+    include_optional: bool = False               # remind about optional filings such as IFF
+    email_to: tuple[str, ...] = ()
+    whatsapp_to: tuple[str, ...] = ()            # numbers in international format, e.g. 919800000000
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "ReminderSettings":
+        raw = dict(raw)
+        for key in ("days_before", "email_to", "whatsapp_to"):
+            if key in raw:
+                value = raw[key]
+                raw[key] = tuple([value] if isinstance(value, (str, int)) else value)
+        return cls(**raw)
+
+
+@dataclass
 class CompanyProfile:
     name: str
     entity_type: EntityType
@@ -67,6 +85,9 @@ class CompanyProfile:
     dir3_kyc_last_fy: str | None = None       # e.g. "2025-26"
     # Actual AGM dates keyed by FY label ("2025-26"); otherwise the statutory last date is assumed.
     agm_dates: dict[str, date] = field(default_factory=dict)
+    reminders: ReminderSettings = field(default_factory=ReminderSettings)
+    # Only report deadlines from this date as overdue (e.g. the day you started using the tool).
+    tracking_since: date | None = None
 
     # ---- derived facts -------------------------------------------------
 
@@ -114,11 +135,14 @@ class CompanyProfile:
             gst_raw["scheme"] = GSTScheme(gst_raw["scheme"])
         gst_raw["registration_date"] = _as_date(gst_raw.get("registration_date"))
         agm = {k: _as_date(v) for k, v in (raw.pop("agm_dates", {}) or {}).items()}
+        reminders = ReminderSettings.from_dict(raw.pop("reminders", {}) or {})
         return cls(
             entity_type=EntityType(raw.pop("entity_type")),
             incorporation_date=_as_date(raw.pop("incorporation_date")),
+            tracking_since=_as_date(raw.pop("tracking_since", None)),
             gst=GSTRegistration(**gst_raw),
             agm_dates=agm,
+            reminders=reminders,
             **raw,
         )
 

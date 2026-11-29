@@ -1,0 +1,4 @@
+# Local daily reminders at 9:00 (crontab -e). Put credentials in ~/.smallco.env (chmod 600):
+#   export SMTP_HOST=smtp.gmail.com SMTP_PORT=587 SMTP_USER=you@example.com SMTP_PASSWORD=app-password
+#   export SMTP_FROM=you@example.com REMINDER_EMAIL_TO=you@example.com
+0 9 * * * . $HOME/.smallco.env && smallco-compliance remind $HOME/company/company.toml --channel email >> $HOME/company/reminders.log 2>&1
